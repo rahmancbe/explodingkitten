@@ -33,7 +33,7 @@ export async function handle(request,env,code=null){try{
   return json({...view(r,p.id,now),revision:r.revision},201);
  }
  code=code.toUpperCase();if(!/^[A-F0-9]{12}$/.test(code))fail('Use the 12-character room code.',404);
- for(let retry=0;retry<8;retry++){
+ for(let retry=0;retry<16;retry++){
   const row=await db.prepare('SELECT state,version FROM rooms WHERE code=? AND expires>?').bind(code,now).first();if(!row)fail('Room not found or expired. Check the invitation code.',404);
   const r=JSON.parse(row.state);let p=r.players.find(p=>p.tokenHash===tokenHash);
   if(body.type!=='join'&&!p)fail('Join this room first.',403);
