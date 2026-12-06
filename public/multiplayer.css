@@ -4,3 +4,63 @@
 /* Party Pack seating grows with the actual number of players. */
 .table-surface{height:auto;min-height:0;padding:20px 20px 48px}.party-opponents{position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:0}.party-opponents .opponent{min-width:0;overflow-wrap:anywhere;transform:none}.table-center{position:relative;inset:auto;padding:28px 0 10px;min-height:260px}.table-label{display:block}.reorder-cards{display:flex;gap:18px;max-width:680px;margin:20px 0}.reorder-cards>div{flex:1;min-width:0}.reorder-cards .original-card{height:auto;max-height:290px}.reorder-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.reorder-buttons .button{font-size:14px;min-height:38px;padding:6px 10px}.brand strong{font-size:20px}
 @media(max-width:600px){.table-surface{padding:14px 12px 32px}.party-opponents{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.table-center{min-height:210px;padding:22px 0 4px;gap:32px}.table-label{font-size:12px;bottom:12px}.reorder-cards{gap:8px}.reorder-buttons .button{font-size:12px;padding:6px}.brand strong{font-size:15px}.reorder-cards .original-card{border-radius:6px}}
+/* The game is a viewport-sized workspace on laptops; only panels scroll. */
+.hand-column{min-width:0;background:#211f1b;border:1px solid #514b3e;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.board-heading{font-size:20px;text-align:center;text-transform:uppercase;letter-spacing:1px;margin:0 0 16px}
+.hand-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ffffff1c;padding-top:10px;flex-shrink:0}
+.hand-controls .hand-help{margin:0;padding:0;line-height:1.4;font-size:14px;min-width:0}
+.hand-help strong,.hand-help span{display:block}.hand-help span{font-size:12px;color:#b9b4ae;margin-top:3px}
+.hand-controls .turn-actions{flex-shrink:0}.hand-controls .button{padding:10px 13px}
+@media(min-width:1100px){
+ body:has(.table-page){height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ body:has(.table-page) .app-header{height:64px;min-height:64px;flex:none;padding:8px 24px;gap:16px}
+ body:has(.table-page) #app{min-height:0;flex:1;display:flex;flex-direction:column}
+ .table-page{width:100%;max-width:none;min-height:0;flex:1;display:flex;flex-direction:column;padding:0 20px 16px}
+ .table-page .room-strip{min-height:64px;flex-shrink:0;gap:12px}.table-page .room-buttons{margin:6px 0}
+ .game-layout{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) 250px;gap:16px}
+ .game-layout>.table-surface{height:100%;min-height:0;padding:18px 16px 42px;display:flex;flex-direction:column;border-radius:16px;overflow:auto}
+ .table-surface:after{display:none}.table-surface:before{inset:30px 14px;border-radius:35%}
+ .party-opponents{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-shrink:0}
+ .party-opponents .opponent{flex-direction:column;gap:4px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.25;box-shadow:none}
+ .party-opponents .opponent strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .party-opponents .opponent>div{min-width:0;max-width:100%}.party-opponents .avatar{width:28px;height:28px;font-size:16px}
+ .party-opponents .opponent small{font-size:10px}.table-center{flex:1;min-height:180px;padding:16px 0 0;gap:24px}
+ .table-center .pile{width:40%;max-width:145px;min-width:0}.table-center .card-back{width:100%;min-height:0;height:clamp(140px,24dvh,220px);border-width:6px}
+ .table-center .card-inspect,.table-center .empty-pile{height:clamp(140px,24dvh,220px)}.table-center .original-card{height:100%;aspect-ratio:auto}
+ .live-back strong{font-size:20px}.live-back span{font-size:40px}.live-back small{font-size:9px}
+ .table-label{color:#bbcbb9;bottom:14px;left:20px;font-size:12px}.pile-label{font-size:11px;margin-top:8px;letter-spacing:.5px}
+ .hand-column{min-height:0;overflow:hidden;padding:12px;gap:8px}
+ .hand-column .turn-panel{flex:none;margin:0;padding:0 0 8px;gap:12px;flex-wrap:nowrap;border-bottom:1px solid #ffffff1c}
+ .hand-column .your-identity{min-width:0;flex:0 1 42%;font-size:14px}.your-identity strong{overflow-wrap:anywhere}.your-identity p{font-size:12px;margin-top:4px}
+ .hand-column .turn-prompt{margin:0;min-width:0}.hand-column .turn-prompt h2{font-size:18px}.hand-column .turn-prompt p{font-size:12px;line-height:1.3;margin-top:4px}
+ .hand-column .hand-wrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .hand-column .hand-label{position:static;flex:none;font-size:12px;padding:0 4px 6px;line-height:16px}
+ .hand-column .hand{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px;padding:4px;overflow:auto;overscroll-behavior:contain;container-type:size;scrollbar-width:thin}
+ .hand-column .hand-slot{width:100%;min-width:0;gap:3px;align-items:center}
+ .hand-column .hand-card{width:100%;min-width:0;max-width:none;height:auto;aspect-ratio:2/3;max-height:calc(50cqh - 28px);border-radius:8px;transform:none;background:transparent}
+ .hand-column .hand-card .original-card{border-radius:8px}.hand-column .hand-card.selected{outline:3px solid #ed705b;transform:none}.hand-column .hand-card:hover{transform:none;filter:brightness(1.08)}
+ .hand-column .inspect-link{font-size:12px;line-height:16px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+ .hand-column .reaction-banner{flex:0 1 auto;min-height:0;max-height:43%;overflow:auto;overscroll-behavior:contain;margin:0;padding:10px 12px;font-size:14px;border-radius:8px}
+ .reaction-banner p{font-size:13px;margin:5px 0}.reaction-banner .button{min-height:36px;padding:7px 10px;font-size:13px}.reaction-banner .room-buttons{margin-bottom:0}
+ .reaction-banner .reorder-cards{margin:8px 0;gap:8px}.reaction-banner .reorder-cards .original-card{max-height:130px}.reorder-buttons{margin-top:4px;gap:4px}.reaction-banner .reorder-buttons .button{font-size:12px;min-height:30px;padding:4px 6px}
+ .game-sidebar{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0;border:0;background:none;box-shadow:none;margin:0}
+ .activity-panel,.game-sidebar .live-chat{padding:14px;background:#26231e;border:1px solid #514b3e;border-radius:12px;min-height:0;display:flex;flex-direction:column}
+ .activity-panel{flex:0 1 30%;overflow:hidden}.game-sidebar h2{font-size:17px;flex:none;margin:0 0 8px}
+ .live-activity{min-height:0;overflow:auto;max-height:none;font-size:14px;line-height:1.35}.live-activity p{margin:0;padding:8px 0}
+ .game-sidebar .live-chat{flex:1;margin:0;overflow:hidden}.game-sidebar .chat-messages{flex:1;min-height:0;max-height:none;overflow:auto;font-size:14px;line-height:1.45;overscroll-behavior:contain}
+ .chat-input{flex:none;gap:6px}.chat-input input{width:100%;min-height:42px;font-size:14px;padding:8px}.chat-input .button{padding:8px;min-height:42px;font-size:13px}
+ .game-sidebar .sidebar-footnote{flex:none;margin:0;padding:0 4px;font-size:11px;line-height:1.4}
+ .hand-controls .hand-help span{display:none}.hand-controls .turn-actions{gap:6px}.hand-controls .button{font-size:14px;min-height:42px;padding:8px 12px}
+}
+@media(min-width:1500px){.game-layout{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr) 268px}.hand-controls .hand-help span{display:block}}
+@media(max-width:1099px){.game-layout{display:flex;flex-direction:column;gap:18px}.hand-column{order:-1}.hand-column .hand-wrap{min-height:0}.hand-column .hand{min-height:0}.hand-column .turn-panel{margin:0}.hand-controls{flex-wrap:wrap}.game-sidebar{margin-top:0}.table-surface{flex-shrink:0}.hand-column .reaction-banner{margin:0}.hand-column .hand-label{position:static}.hand-column .hand-card.selected{transform:none}}
+@media(min-width:1100px){
+ .hand-column{position:relative}
+ .hand-column .reaction-banner:has(.reorder-cards){position:absolute;z-index:3;top:76px;left:12px;right:12px;bottom:72px;max-height:none;display:flex;flex-direction:column;background:#332d22;box-shadow:0 8px 28px #0008}
+ .reaction-banner:has(.reorder-cards)>strong,.reaction-banner:has(.reorder-cards)>p,.reaction-banner:has(.reorder-cards)>button{flex:none}
+ .reaction-banner:has(.reorder-cards)>button{align-self:flex-start;margin-top:8px}
+ .reaction-banner .reorder-cards{flex:1;min-height:0;margin:8px 0;align-items:stretch}
+ .reaction-banner .reorder-cards>div{display:flex;flex-direction:column;min-height:0}
+ .reaction-banner .reorder-cards .original-card{min-height:0;flex:1;height:0;max-height:none;object-fit:contain}
+ .reaction-banner .reorder-buttons{flex:none;justify-content:center}
+}
