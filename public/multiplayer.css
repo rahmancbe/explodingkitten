@@ -64,3 +64,6 @@
  .reaction-banner .reorder-cards .original-card{min-height:0;flex:1;height:0;max-height:none;object-fit:contain}
  .reaction-banner .reorder-buttons{flex:none;justify-content:center}
 }
+.mode-settings{border-bottom:1px solid #ffffff25;margin-bottom:24px;padding-bottom:20px}.mode-settings form{display:grid;gap:10px;margin-top:12px}.mode-settings label{font-size:14px}.mode-settings select{width:100%;min-width:0}.mode-settings .button{justify-self:start}.mode-settings p{font-size:14px}
+.mode-choice .button{margin:6px 6px 0 0}.mode-choice form{display:grid;gap:10px}.dig-preview{height:150px;margin:10px 0}.dig-preview img{height:100%;width:auto;max-width:100%;margin:auto}.choice-cards{display:flex;gap:8px;overflow:auto}.choice-cards button{min-width:100px;max-width:140px}.table-label{flex-wrap:wrap;line-height:1.4}.table-label>span{display:block}.opponent small{display:block}.hand-column .mode-choice.large-choice{position:absolute;z-index:3;top:76px;left:12px;right:12px;bottom:72px;max-height:none;background:#332d22;overflow:auto}.large-choice .dig-preview{height:clamp(120px,25dvh,220px)}
+@media(max-width:1099px){.hand-column .mode-choice.large-choice{position:static}.table-label{max-width:none}}
