@@ -32,3 +32,16 @@ test('Feral substitutes only for matching cats, including pairs and triples of F
 test('single Feral is powerless and three-of-kind names an exact card, not a wildcard',()=>{const r=game(),[a,b]=r.players;assert.throws(()=>play(r,a,'feral'),/cats/);b.hand=[newCard('feral')];const cs=Array.from({length:3},()=>newCard('taco'));a.hand.push(...cs);act(r,a.id,{type:'play',cards:cs.map(c=>c.id),target:b.id,named:'beard'},now);resolve(r);assert.equal(b.hand.length,1);});
 test('old in-progress games retain original setup until rematch',()=>{const r=game();delete r.edition;delete r.setup;assert.equal(view(r,r.host,now).edition,'original');r.phase='finished';act(r,r.host,{type:'rematch'},now);r.players.forEach(p=>p.ready=true);act(r,r.host,{type:'start'},now);assert.equal(r.edition,'party');});
 test('catalogue contains every Party Pack copy with original image files and matching subset counts',async()=>{const {readFile,stat}=await import('node:fs/promises');const cards=JSON.parse(await readFile(new URL('../public/card-data.json',import.meta.url),'utf8'));assert.equal(cards.length,17);assert.equal(cards.reduce((n,c)=>n+c.count,0),120);for(const c of cards){assert.equal(c.count,COUNTS[c.id]);assert.equal(c.paw+c.noPaw,c.count);assert.ok(c.images.length);for(const img of c.images)assert.ok((await stat(new URL('../public'+img,import.meta.url))).size>1000);}});
+
+test('host end-game requires confirmation, cancels pending actions and starts a clean round',()=>{
+ const r=game(3),host=r.players[0],guest=r.players[1],code=r.code,ids=r.players.map(p=>p.id),oldCards=r.players.flatMap(p=>p.hand.map(c=>c.id));
+ act(r,host.id,{type:'chat',text:'Keep this chat'},now);play(r,host,'favor',{target:guest.id});
+ assert.throws(()=>act(r,guest.id,{type:'end-game',confirmed:true},now),/Only the host/);
+ assert.throws(()=>act(r,host.id,{type:'end-game'},now),/Confirm/);assert.equal(r.phase,'playing');assert.ok(r.pending);
+ r.stack=[{kind:'reaction'}];r.takeThat={[guest.id]:host.id};guest.grave=newCard('exploding');guest.barking=newCard('barking');guest.future={cards:[]};guest.knowledge={text:'Old secret'};host.alive=false;
+ act(r,host.id,{type:'end-game',confirmed:true},now);
+ assert.equal(r.phase,'lobby');assert.equal(r.code,code);assert.deepEqual(r.players.map(p=>p.id),ids);assert.equal(r.chat[0].text,'Keep this chat');assert.equal(r.winner,null);assert.equal(r.pending,null);assert.deepEqual(r.stack,[]);assert.deepEqual(r.takeThat,{});assert.equal(r.deadline,null);
+ for(const p of r.players){assert.equal(p.hand.length,0);assert.equal(p.alive,true);assert.equal(p.ready,p.id===host.id);for(const k of ['grave','barking','future','knowledge'])assert.equal(p[k],undefined);}
+ assert.equal(tick(r,now+TURN_MS*10),false);assert.throws(()=>act(r,guest.id,{type:'give',cardId:'old'},now),/not an active/);assert.throws(()=>act(r,host.id,{type:'start'},now),/Everyone/);
+ r.players.forEach(p=>p.ready=true);act(r,host.id,{type:'start'},now);assert.equal(r.phase,'playing');assert.equal(r.round,2);assert.ok(r.players.every(p=>p.hand.length===8));assert.ok(r.players.every(p=>p.hand.every(c=>!oldCards.includes(c.id))));
+});

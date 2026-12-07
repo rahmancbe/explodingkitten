@@ -115,7 +115,15 @@ export function act(r,pid,a,now){const p=player(r,pid);requireThat(p,'You are no
  if(a.type==='settings'){requireThat(r.phase==='lobby'&&r.host===pid,'Only the host can change a waiting room.');requireThat(Object.hasOwn(MODES,a.mode),'Choose a valid mode.');const candidate={mode:a.mode,recipe:a.recipe||RECIPES[0]?.id};if(a.mode==='recipes')requireThat(RECIPES.some(x=>x.id===candidate.recipe),'Choose a valid recipe.');const limit=limits(candidate);requireThat(r.players.length<=limit.max,`This mode allows at most ${limit.max} players. Remove extra seats first.`);r.mode=a.mode;r.recipe=candidate.recipe;r.edition=a.mode;for(const q of r.players)q.ready=q.id===r.host;log(r,`${p.name} selected ${MODES[a.mode].name}${a.mode==='recipes'?` · ${recipeOf(r).name}`:''}. Ready up again.`,now);return;}
  if(a.type==='ready'){requireThat(r.phase==='lobby','The game has already started.');p.ready=!!a.ready;return;}
  if(a.type==='start'){requireThat(r.phase==='lobby'&&r.host===pid,'Only the host can start a waiting game.');start(r,now);return;}
- if(a.type==='rematch'){requireThat(r.phase==='finished'&&r.host===pid,'Only the host can open a rematch after the game.');r.phase='lobby';r.pending=null;r.deck=[];r.discard=[];r.turn=null;r.winner=null;for(const q of r.players){q.hand=[];q.ready=q.id===pid;q.alive=true;delete q.future;}return;}
+ if(a.type==='end-game'||a.type==='rematch'){
+ const ending=a.type==='end-game';
+ requireThat(r.host===pid, 'Only the host can end or restart the game.');
+ requireThat(r.phase===(ending?'playing':'finished'),ending?'There is no active game to end.':'Only the host can open a rematch after the game.');
+ if(ending)requireThat(a.confirmed===true,'Confirm that you want to end this game.');
+ r.phase='lobby';r.pending=null;r.stack=[];r.deck=[];r.discard=[];r.removed=[];r.takeThat={};r.revealed=[];r.turn=null;r.winner=null;r.deadline=null;r.owed=1;r.attacked=false;r.direction=1;r.turnNumber=0;r.setup=null;
+ for(const q of r.players){q.hand=[];q.ready=q.id===pid;q.alive=true;for(const key of ['future','grave','barking','knowledge'])delete q[key];}
+ log(r,ending?`${p.name} ended the game. No winner was declared. Ready up for a fresh game.`:`${p.name} opened a rematch. Ready up again.`,now);return;
+ }
  if(a.type==='leave'||a.type==='kick'){
  requireThat(r.phase!=='playing','You can leave the table after this game. Close the tab to disconnect; timers keep play moving.');
  const target=a.type==='kick'?a.target:pid;requireThat(a.type==='leave'||(pid===r.host&&target!==pid),'Only the host can remove other players.');
