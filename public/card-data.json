@@ -1,0 +1,295 @@
+[
+  {
+    "id": "exploding",
+    "name": "Exploding Kitten",
+    "count": 9,
+    "category": "danger",
+    "color": "#eb4c3f",
+    "shortLabel": "DANGER",
+    "rules": "Reveal immediately. Use a Defuse or you are out.",
+    "optional": false,
+    "source": "https://explodi.ng/card/exploding-kitten",
+    "images": [
+      "/assets/original/exploding-0.jpg",
+      "/assets/original/exploding-1.jpg",
+      "/assets/original/exploding-2.jpg",
+      "/assets/original/exploding-3.jpg"
+    ],
+    "paw": 0,
+    "noPaw": 9
+  },
+  {
+    "id": "defuse",
+    "name": "Defuse",
+    "count": 10,
+    "category": "defense",
+    "color": "#83c86a",
+    "shortLabel": "SURVIVE",
+    "rules": "Survive an explosion. Secretly return the kitten to the deck.",
+    "optional": false,
+    "source": "https://explodi.ng/card/defuse",
+    "images": [
+      "/assets/original/defuse-0.jpg",
+      "/assets/original/defuse-1.jpg",
+      "/assets/original/defuse-2.jpg",
+      "/assets/original/defuse-3.jpg",
+      "/assets/original/defuse-4.jpg",
+      "/assets/original/defuse-5.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 7
+  },
+  {
+    "id": "attack",
+    "name": "Attack",
+    "count": 5,
+    "category": "action",
+    "color": "#f5c747",
+    "shortLabel": "2 TURNS",
+    "rules": "End without drawing. The next player takes two turns.",
+    "optional": false,
+    "source": "https://explodi.ng/card/attack-2x",
+    "images": [
+      "/assets/original/attack-0.jpg",
+      "/assets/original/attack-1.jpg",
+      "/assets/original/attack-2.jpg",
+      "/assets/original/attack-3.jpg"
+    ],
+    "paw": 2,
+    "noPaw": 3
+  },
+  {
+    "id": "skip",
+    "name": "Skip",
+    "count": 10,
+    "category": "action",
+    "color": "#7cbcd4",
+    "shortLabel": "NO DRAW",
+    "rules": "End one turn without drawing a card.",
+    "optional": false,
+    "source": "https://explodi.ng/card/skip",
+    "images": [
+      "/assets/original/skip-0.jpg",
+      "/assets/original/skip-1.jpg",
+      "/assets/original/skip-2.jpg",
+      "/assets/original/skip-3.jpg"
+    ],
+    "paw": 4,
+    "noPaw": 6
+  },
+  {
+    "id": "nope",
+    "name": "Nope",
+    "count": 9,
+    "category": "reaction",
+    "color": "#e95b61",
+    "shortLabel": "CANCEL",
+    "rules": "Cancel a pending action. Never an explosion or a Defuse.",
+    "optional": false,
+    "source": "https://explodi.ng/card/nope",
+    "images": [
+      "/assets/original/nope-0.jpg",
+      "/assets/original/nope-1.jpg",
+      "/assets/original/nope-2.jpg",
+      "/assets/original/nope-3.jpg",
+      "/assets/original/nope-4.jpg"
+    ],
+    "paw": 4,
+    "noPaw": 5
+  },
+  {
+    "id": "favor",
+    "name": "Favor",
+    "count": 6,
+    "category": "action",
+    "color": "#e8a7bb",
+    "shortLabel": "GIFT",
+    "rules": "Choose another player. They choose one card to give you.",
+    "optional": false,
+    "source": "https://explodi.ng/card/favor",
+    "images": [
+      "/assets/original/favor-0.jpg",
+      "/assets/original/favor-1.jpg",
+      "/assets/original/favor-2.jpg",
+      "/assets/original/favor-3.jpg"
+    ],
+    "paw": 2,
+    "noPaw": 4
+  },
+  {
+    "id": "shuffle",
+    "name": "Shuffle",
+    "count": 6,
+    "category": "action",
+    "color": "#6dc8c3",
+    "shortLabel": "MIX IT UP",
+    "rules": "Randomize the draw pile. Your turn continues.",
+    "optional": false,
+    "source": "https://explodi.ng/card/shuffle",
+    "images": [
+      "/assets/original/shuffle-0.jpg",
+      "/assets/original/shuffle-1.jpg",
+      "/assets/original/shuffle-2.jpg",
+      "/assets/original/shuffle-3.jpg"
+    ],
+    "paw": 2,
+    "noPaw": 4
+  },
+  {
+    "id": "future",
+    "name": "See the Future",
+    "count": 6,
+    "category": "action",
+    "color": "#b094d2",
+    "shortLabel": "PEEK 3",
+    "rules": "Privately view the top three cards. Keep their order.",
+    "optional": false,
+    "source": "https://explodi.ng/card/see-the-future-3x",
+    "images": [
+      "/assets/original/future-0.jpg",
+      "/assets/original/future-1.jpg",
+      "/assets/original/future-2.jpg",
+      "/assets/original/future-3.jpg",
+      "/assets/original/future-4.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 3
+  },
+  {
+    "id": "taco",
+    "name": "Tacocat",
+    "count": 7,
+    "category": "cat",
+    "color": "#ebbd64",
+    "shortLabel": "MATCH A PAIR",
+    "rules": "Play two matching cats to steal one random card.",
+    "optional": false,
+    "source": "https://explodi.ng/card/cat-card",
+    "images": [
+      "/assets/original/taco-0.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 4
+  },
+  {
+    "id": "potato",
+    "name": "Hairy Potato Cat",
+    "count": 7,
+    "category": "cat",
+    "color": "#bda182",
+    "shortLabel": "MATCH A PAIR",
+    "rules": "Play two matching cats to steal one random card.",
+    "optional": false,
+    "source": "https://explodi.ng/card/cat-card",
+    "images": [
+      "/assets/original/potato-0.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 4
+  },
+  {
+    "id": "melon",
+    "name": "Cattermelon",
+    "count": 7,
+    "category": "cat",
+    "color": "#99c579",
+    "shortLabel": "MATCH A PAIR",
+    "rules": "Play two matching cats to steal one random card.",
+    "optional": false,
+    "source": "https://explodi.ng/card/cat-card",
+    "images": [
+      "/assets/original/melon-0.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 4
+  },
+  {
+    "id": "beard",
+    "name": "Beard Cat",
+    "count": 7,
+    "category": "cat",
+    "color": "#c3a28e",
+    "shortLabel": "MATCH A PAIR",
+    "rules": "Play two matching cats to steal one random card.",
+    "optional": false,
+    "source": "https://explodi.ng/card/cat-card",
+    "images": [
+      "/assets/original/beard-0.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 4
+  },
+  {
+    "id": "rainbow",
+    "name": "Rainbow-Ralphing Cat",
+    "count": 7,
+    "category": "cat",
+    "color": "#c79acb",
+    "shortLabel": "MATCH A PAIR",
+    "rules": "Play two matching cats to steal one random card.",
+    "optional": false,
+    "source": "https://explodi.ng/card/cat-card",
+    "images": [
+      "/assets/original/rainbow-0.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 4
+  },
+  {
+    "id": "alter",
+    "name": "Alter the Future",
+    "category": "action",
+    "rules": "Privately reorder the next three cards, then continue your turn.",
+    "source": "https://explodi.ng/card/alter-the-future-3x",
+    "images": [
+      "/assets/original/alter-0.jpg",
+      "/assets/original/alter-1.jpg",
+      "/assets/original/alter-2.jpg",
+      "/assets/original/alter-3.jpg"
+    ],
+    "paw": 2,
+    "noPaw": 4,
+    "count": 6
+  },
+  {
+    "id": "bottom",
+    "name": "Draw From the Bottom",
+    "category": "action",
+    "rules": "Draw the bottom card to finish one turn. Exploding Kittens still explode.",
+    "source": "https://explodi.ng/card/draw-from-the-bottom",
+    "images": [
+      "/assets/original/bottom-0.jpg"
+    ],
+    "paw": 3,
+    "noPaw": 4,
+    "count": 7
+  },
+  {
+    "id": "feral",
+    "name": "Feral Cat",
+    "category": "cat",
+    "rules": "Use as a Cat Card in a pair or triple. Cannot replace an action card.",
+    "source": "https://explodi.ng/card/feral-cat",
+    "images": [
+      "/assets/original/feral-0.jpg"
+    ],
+    "paw": 2,
+    "noPaw": 4,
+    "count": 6
+  },
+  {
+    "id": "targeted",
+    "name": "Targeted Attack",
+    "category": "action",
+    "rules": "End your turn and choose another player to take two turns. Stacks with remaining attack turns.",
+    "source": "https://explodi.ng/card/targeted-attack-2x",
+    "images": [
+      "/assets/original/targeted-0.jpg",
+      "/assets/original/targeted-1.jpg",
+      "/assets/original/targeted-2.jpg"
+    ],
+    "paw": 2,
+    "noPaw": 3,
+    "count": 5
+  }
+]

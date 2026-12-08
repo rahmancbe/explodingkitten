@@ -1,0 +1,229 @@
+{
+  "decks": {
+    "zombie": "https://explodi.ng/decks/exploding-kittens-zombie-kittens",
+    "recipes": "https://explodi.ng/decks/exploding-kittens-recipes-for-disaster"
+  },
+  "notes": "Shared card types reuse existing original family-safe artwork from the same reference catalog; Zombie-specific scans for shared types are not supplied by that source. Unique Zombie cards use their original Zombie artwork.",
+  "images": [
+    {
+      "url": "https://explodi.ng/images/cards/attack-of-the-dead/artworks/Attack-Of-The-Dead-Burn-Some-Bread-To-Summon-A-Toast-Ghost.jpg",
+      "file": "assets/modes/attackDead-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/attack-of-the-dead/artworks/Attack-Of-The-Dead-Gift-Tickets-To-Some-Terrible-Zombie-Stand-Up.jpg",
+      "file": "assets/modes/attackDead-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/attack-of-the-dead/artworks/Attack-Of-The-Dead-Release-A-Swam-Of-Zom-Bees.jpg",
+      "file": "assets/modes/attackDead-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/clairvoyance/artworks/Clairvoyance-Now-Get-Stronger-Wifi-For-Your-Cauldron.jpg",
+      "file": "assets/modes/clairvoyance-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/clairvoyance/artworks/Clairvoyance-Now-See-Right-Through-Your-Friends.jpg",
+      "file": "assets/modes/clairvoyance-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/clone/artworks/Clone-Find-A-Pair-Of-Nosfera-Twos.jpg",
+      "file": "assets/modes/clone-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/clone/artworks/Clone-Make-Your-Voodoo-Dolls-Do-All-The-Dirty-Work.jpg",
+      "file": "assets/modes/clone-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/clone/artworks/Clone-Work-Out-The-Kinks-Later.jpg",
+      "file": "assets/modes/clone-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/dig-deeper/artworks/Dig-Deeper-Get-More-Than-You-Bargained-For.jpg",
+      "file": "assets/modes/dig-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/dig-deeper/artworks/Dig-Deeper-Make-A-Deal-With-A-Devil-In-A-Bad-Disguise.jpg",
+      "file": "assets/modes/dig-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/dig-deeper/artworks/Dig-Deeper-Pity-The-Zombie-With-Zero-Upper-Body-Strength.jpg",
+      "file": "assets/modes/dig-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/dig-deeper/artworks/Dig-Deeper-Tend-To-Your-Dying-Garden.jpg",
+      "file": "assets/modes/dig-3.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/feed-the-dead/artworks/Feed-The-Dead-Give-Your-Friend-A-Hand.jpg",
+      "file": "assets/modes/feed-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/feed-the-dead/artworks/Feed-The-Dead-Take-Special-Care-Of-A-Picky-Zombie.jpg",
+      "file": "assets/modes/feed-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/grave-robber/artworks/Grave-Robber-Return-The-Terrible-Tie-You-Were-Buried-With.jpg",
+      "file": "assets/modes/grave-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/shuffle-now/artworks/Shuffle-Now-Don-t-Completely-Unravel.jpg",
+      "file": "assets/modes/shuffleNow-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/shuffle-now/artworks/Shuffle-Now-Watch-An-Unimpressive-Magic-Show.jpg",
+      "file": "assets/modes/shuffleNow-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/super-skip/artworks/Super-Skip-Hitch-A-Ride-on-a-Corgihorse.jpg",
+      "file": "assets/modes/superSkip-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/super-skip/artworks/Super-Skip.jpg",
+      "file": "assets/modes/superSkip-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/zombie-kitten/artworks/Zombie-Kitten-Always-Land-On-Your-Feet.jpg",
+      "file": "assets/modes/zombie-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/zombie-kitten/artworks/Zombie-Kitten-Become-An-Alien-Incubator.jpg",
+      "file": "assets/modes/zombie-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/zombie-kitten/artworks/Zombie-Kitten-Cough-Up-A-Hairball-With-A-Hairdo.jpg",
+      "file": "assets/modes/zombie-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/zombie-kitten/artworks/Zombie-Kitten-Friendship-Lasts-All-Weekend.jpg",
+      "file": "assets/modes/zombie-3.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/zombie-kitten/artworks/Zombie-Kitten-Learn-To-Entertain-Yourself.jpg",
+      "file": "assets/modes/zombie-4.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/alter-the-future-3x-now/artworks/Alter-the-Future-Get-That-Perm-Youve-Always-Wanted.jpg",
+      "file": "assets/modes/alterNow-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/barking-kitten/artworks/1-Barking-Kitten-Dog-House-New.jpg",
+      "file": "assets/modes/barking-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/barking-kitten/artworks/2-Barking-Kitten-Fence-New.jpg",
+      "file": "assets/modes/barking-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/bury/artworks/Bury-Bury-Something-That-Probably-Shouldnt-be-Buried.jpg",
+      "file": "assets/modes/bury-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/bury/artworks/Bury-Clean-Up-While-Your-Cat-Watches.jpg",
+      "file": "assets/modes/bury-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/catomic-bomb/artworks/Catomic-Bomb.jpg",
+      "file": "assets/modes/catomic-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/garbage-collection/artworks/Garbage-Collection.jpg",
+      "file": "assets/modes/garbage-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/i-ll-take-that/artworks/Ill-Take-That-A-Hedgehog-Hogs-the-Blankets.jpg",
+      "file": "assets/modes/takeThat-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/i-ll-take-that/artworks/Ill-Take-That-Send-in-a-Seagull-Who-Steals-Things.jpg",
+      "file": "assets/modes/takeThat-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/i-ll-take-that/artworks/Ill-Take-That-Send-in-a-Vampug.jpg",
+      "file": "assets/modes/takeThat-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/i-ll-take-that/artworks/Ill-Take-That-Send-the-Klepto-Cat.jpg",
+      "file": "assets/modes/takeThat-3.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/imploding-kitten/artworks/Imploding-Kitten.jpg",
+      "file": "assets/modes/imploding-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/mark/artworks/Mark.jpg",
+      "file": "assets/modes/mark-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/personal-attack-3x/artworks/Personal-Attack-Finally-Throw-Up-All-the-Crayons-You-Ate-When-You-Were-A-Kid.jpg",
+      "file": "assets/modes/personal-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/personal-attack-3x/artworks/Personal-Attack-Get-Cursed-at-by-a-Heck-Beaver.jpg",
+      "file": "assets/modes/personal-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/personal-attack-3x/artworks/Personal-Attack-Give-Yourself-a-Fierce-Spankin.jpg",
+      "file": "assets/modes/personal-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/personal-attack-3x/artworks/Personal-Attack-Listen-to-the-Boastings-of-Some-Very-Accomplished-Trout.jpg",
+      "file": "assets/modes/personal-3.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/reverse/artworks/Reverse-Go-Back-In-Time-And-Steal-A-Pregnant-Dinosaur.jpg",
+      "file": "assets/modes/reverse-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/reverse/artworks/Reverse-Receive-A-Hairy-Tummy-Massage.jpg",
+      "file": "assets/modes/reverse-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/reverse/artworks/Reverse-Return-From-An-Unpleasant-Doctor-s-Visit.jpg",
+      "file": "assets/modes/reverse-2.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/reverse/artworks/Reverse-Try-Something-New-Today.jpg",
+      "file": "assets/modes/reverse-3.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/see-the-future-5x/artworks/See-the-Future-Behold-the-Angler-Pig.jpg",
+      "file": "assets/modes/future5-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/share-the-future-3x/artworks/Share-the-Future-Listen-to-the-Words-of-an-Emo-Emu.jpg",
+      "file": "assets/modes/share-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/share-the-future-3x/artworks/Share-the-Future-Send-in-the-Recon-Sloth.jpg",
+      "file": "assets/modes/share-1.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/streaking-kitten/artworks/Streaking-Kitten.jpg",
+      "file": "assets/modes/streaking-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/swap-top-and-bottom/artworks/Swap-Top-and-Bottom.jpg",
+      "file": "assets/modes/swap-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/cat-card/artworks/Cat-O-Lantern.jpg",
+      "file": "assets/modes/lantern-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/cat-card/artworks/De-Cat-Ipated.jpg",
+      "file": "assets/modes/decat-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/cat-card/artworks/Electrocat.jpg",
+      "file": "assets/modes/electro-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/cat-card/artworks/Vampire-Cat.jpg",
+      "file": "assets/modes/vampire-0.jpg"
+    },
+    {
+      "url": "https://explodi.ng/images/cards/cat-card/artworks/Zombie-Cat.jpg",
+      "file": "assets/modes/zombiecat-0.jpg"
+    }
+  ]
+}
