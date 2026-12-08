@@ -14,3 +14,6 @@ The left panel holds activity, the right holds chat. The hand is horizontal belo
 Generated illustration atlas: public/illustrated-atlas.png, made with the built-in image generation tool. Prompt: exact 4-column by 2-row ivory-background atlas, hand-drawn expressive cats: defusing a bomb, holding a stop sign, skateboarding, leaping to attack; juggling cards, offering a gift, nestled in a taco, holding watermelon. No text; card titles are rendered as HTML.
 
 Build: Node 24, npm run build. Tests: node --test tests/*.test.mjs. Practice copies in public/practice must be kept in sync with the game engine if future rules change. Original card sources and rules remain in the public JSON catalogs.
+
+## Reference composition update
+Desktop gameplay now fits a fixed 1672:941 stage into the viewport with uniform scaling. Table bounds are 12% left, 11% top, 66% width, 45.2% height; chat is to its right, the action bar below it, and the hand below that. The activity log is the sole added left-side panel. Extra controls are available through the table menu. The user-provided reference image is used as a CSS sprite for its logo and cat portraits; original and illustrated card themes remain selectable.
