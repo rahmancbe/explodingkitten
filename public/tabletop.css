@@ -159,3 +159,13 @@ body{background:radial-gradient(ellipse at 48% 20%,#222536 0,#121421 65%,#0d101a
 .approved-face{display:block;flex:none;width:min(100cqw,calc(100cqh * var(--card-ratio)));aspect-ratio:var(--card-ratio);background-repeat:no-repeat;border-radius:9%;overflow:hidden}
 .detail-layout>.approved-card{width:280px;height:400px;flex:none}.future-cards .approved-card{width:160px;height:230px}.hero-card>.approved-card{height:100%}
 .live-gallery .approved-card{height:260px}.dig-preview .approved-card{height:200px}.choice-cards .approved-card{height:180px}.reorder-cards .approved-card{height:170px;flex:1;min-height:80px}.reaction-banner .approved-card{max-height:180px}
+/* Tighten the fan as the hand grows, retaining full-sized cards. */
+@media(min-width:1100px){
+ .hand-column .hand{gap:0;padding-left:2cqw;padding-right:2cqw;overflow-x:clip;overflow-y:clip;justify-content:center}
+ .hand-column .hand-slot{position:relative;z-index:1;flex:0 0 11.4cqw;width:11.4cqw}
+ .hand-column .hand-slot+.hand-slot{margin-left:min(0px,calc((100% - 11.4cqw * var(--hand-count)) / var(--hand-gaps)))}
+ .hand-column .hand-slot:hover,.hand-column .hand-slot:focus-within,.hand-column .hand-slot:has(.selected){z-index:5}
+ .hand-column .hand-slot:hover,.hand-column .hand-slot:focus-within{z-index:6}
+ .hand-column .hand-slot:hover .hand-card,.hand-column .hand-slot:focus-within .hand-card,.hand-column .hand-card.selected{transform:translateY(-.7cqw) rotate(0deg)}
+ .hand-column .hand-slot .inspect-link{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
