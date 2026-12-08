@@ -180,3 +180,44 @@ body{background:radial-gradient(ellipse at 48% 20%,#222536 0,#121421 65%,#0d101a
 /* Twenty persistent portraits from the approved illustrated artwork. */
 .cat-avatar{background-image:var(--avatar-image)!important;background-size:var(--avatar-size)!important;background-position:var(--avatar-position)!important;border:3px solid #f3d59b!important;box-shadow:0 0 0 2px #1c2330,0 0 0 4px #b69966}
 .profile-badge .cat-avatar{display:inline-block;width:54px;height:54px;vertical-align:middle;margin-right:14px}
+/* Approved compact Social Tabletop composition — isolated from Classic V1. */
+@media(min-width:1100px){
+ .table-page{width:min(100vw,160dvh);height:min(100dvh,62.5vw);background:radial-gradient(ellipse at 44% 35%,#191c2c,#0c0e1b 80%)}
+ .tabletop-brand{left:2%;top:1.2%;width:23%;height:5.8%;font-size:1.65cqw}.tabletop-brand .brand-cat{font-size:2.6cqw}
+ .tabletop-room-info{left:28%;top:1.1%;width:44%;height:5%;padding:0 1.5cqw;gap:1.3cqw}.table-page .tabletop-room-info h1{font-size:1.4cqw}.table-page .tabletop-room-info .room-meta{font-size:1.1cqw;gap:1.1cqw;padding-left:1.2cqw}.room-player-count{padding-left:1.1cqw}
+ .table-page .room-strip>.room-buttons{top:1.2%;right:1.5%;gap:10px}
+ .table-page .room-strip>.room-buttons>[data-action=appearance]{display:flex;align-items:center;justify-content:center;width:3.3cqw;height:3.1cqw;min-height:0;padding:0;font-size:0;border-radius:.8cqw}
+ .table-page .room-strip>.room-buttons>[data-action=appearance]:after{content:'⚙';font:24px Arial,sans-serif}
+ .game-layout>.table-surface{left:5.2%;top:10.2%;width:70.5%;height:40.8%;border-width:1.05cqw;border-radius:42% 42% 27% 27% / 55% 55% 45% 45%;background:radial-gradient(ellipse at 48% 40%,#001b0ab0,#001406d9) padding-box,url('/textures/felt.svg') padding-box,url('/textures/wood.svg') border-box;background-size:auto,220px 220px,100% 100%;box-shadow:inset 0 0 0 1px #bb8a52,inset 0 0 18px 6px #0009,0 0 0 1px #3b2417,0 5px 0 #26180f,0 12px 18px #0008}
+ .party-opponents .opponent{width:15cqw;height:4.8cqw;padding:.5cqw .6cqw .5cqw 6.1cqw;text-align:left}
+ .party-opponents .opponent:nth-child(1){left:40%;top:3%;transform:none}
+ .party-opponents .opponent:nth-child(2){left:5%;top:45%;transform:none}
+ .party-opponents .opponent:nth-child(3){left:auto;right:4%;top:45%;padding:.5cqw .6cqw .5cqw 6.1cqw;transform:none}
+ .party-opponents .opponent:nth-child(4){left:40%;top:77%;transform:none}
+ .party-opponents .opponent .avatar,.party-opponents .opponent:nth-child(3) .avatar{left:-.5cqw;right:auto;top:-.7cqw;width:6cqw;height:6cqw}
+ .party-opponents .opponent strong{font-size:1.5cqw}.party-opponents .opponent>div{font-size:1.15cqw}.party-opponents .opponent small{font-size:.7cqw;color:#a2f3cc}
+ .party-opponents .active-player{outline:2px solid #99efc8;box-shadow:0 0 12px #70edb76b}
+ .seat-card-fan,.party-opponents .opponent:nth-child(3) .seat-card-fan{left:6cqw;top:-2.8cqw}
+ .table-center{left:34%;right:32%;top:32%;bottom:13%;gap:2.6cqw}
+ .table-center .pile{width:9.4cqw}.table-center .card-back,.table-center .card-inspect,.table-center .empty-pile{width:9.4cqw;height:12.4cqw}
+ .pile-label{font-size:1.12cqw;margin-top:.7cqw}.table-label{bottom:1%;left:35%;font-size:.6cqw}
+ .deck-button:disabled{opacity:1}.deck-button:disabled .live-back{filter:brightness(.85)}
+ .game-sidebar .social-panel{left:77%;top:10.2%;width:22%;height:39%;padding:1cqw;border-radius:1.2cqw;background:linear-gradient(135deg,#252735bd,#141623b8)}
+ .social-tabs button{font-size:1.4cqw;min-height:3.1cqw}.social-entry{padding:1.2cqw .2cqw;gap:.9cqw}.social-panel .social-entry p{font-size:clamp(14px,1.2cqw,18px)}.social-entry .avatar,.social-entry .system-avatar{width:3.1cqw!important;height:3.1cqw!important;min-width:3.1cqw}
+ .hand-column:before{left:2%;top:51.6%;width:96%;height:7.3%;border-radius:1.2cqw}
+ .hand-column .turn-panel{left:3.3%;top:52%;width:65%;height:6.5%;gap:1.5cqw}
+ .hand-column .your-identity{display:flex;align-items:center;gap:1cqw;flex:0 0 22%;font:700 1.6cqw Georgia,serif}.hand-column .your-identity .avatar{width:3.6cqw;height:3.6cqw}.hand-column .your-identity p{display:none}.hand-column .your-identity strong{display:block;max-width:10cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hand-column .turn-prompt{flex:1;gap:1.5cqw;border-left:1px solid #d4bda066;padding-left:1.5cqw;min-width:0}.hand-column .turn-prompt h2{font-size:1.8cqw;max-width:18cqw}.hand-column .turn-prompt p{font-size:.85cqw;line-height:1.4;display:flex;flex-direction:column-reverse;gap:.2cqw;padding-left:1.5cqw;max-width:24cqw}.turn-prompt [data-until]{font-size:1.9cqw}
+ .hand-controls{left:auto;right:3%;top:52.5%;width:27%;height:5.3%;border:0}.hand-controls .turn-actions{justify-content:flex-start;gap:.7cqw}.hand-controls .button{flex:0 1 auto;min-width:10cqw;height:3.3cqw;padding:.4cqw 1.2cqw;font-size:1.25cqw;border-radius:.8cqw}.hand-controls [data-action=return-lobby]{min-width:16cqw}
+ .hand-column .hand-wrap{left:1.5%;top:60.5%;width:97%;height:38.7%}.hand-column .hand-label{font-size:1.25cqw;padding:0 .5cqw .5cqw;border-bottom:1px solid #b5a38a55}
+ .hand-column .hand{padding:1.8cqw 1.2cqw .5cqw;align-items:flex-start}
+ .hand-column .hand-slot{flex-basis:12cqw;width:12cqw;transform:translateY(calc(var(--fan-drop)*.4))}.hand-column .hand-slot+.hand-slot{margin-left:min(0px,calc((100% - 12cqw * var(--hand-count)) / var(--hand-gaps)))}
+ .hand-column .hand-card{height:17cqw}.hand-column .inspect-link{font-size:.7cqw;line-height:1.1cqw}
+ .hand-column .hand-slot:hover .hand-card,.hand-column .hand-slot:focus-within .hand-card,.hand-column .hand-card.selected{transform:translateY(-1cqw) rotate(0);outline:2px solid #ffc36e;box-shadow:0 0 16px #ffc36e66}
+ .hand-column .reaction-banner,.hand-column .mode-choice.large-choice{left:20%;top:20%;width:52%;max-height:30%;font-size:14px}
+ .hand-column .reaction-banner:has(.reorder-cards){left:20%;top:10%;width:52%;max-height:48%}
+ .many-seats .party-opponents{left:4%;right:4%;top:2%;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5cqw}
+ .many-seats .party-opponents .opponent,.many-seats .party-opponents .opponent:nth-child(3){position:relative;left:auto;right:auto;top:auto;width:100%;height:4.5cqw;padding:.5cqw .3cqw .5cqw 2.7cqw;transform:none}
+ .many-seats .party-opponents .avatar,.many-seats .party-opponents .opponent:nth-child(3) .avatar{width:2.5cqw;height:2.5cqw;left:0;top:.4cqw}.many-seats .party-opponents .opponent strong{font-size:.9cqw}.many-seats .party-opponents .opponent>div{font-size:.8cqw}.many-seats .party-opponents .opponent small{font-size:.6cqw}
+ .many-seats .table-center{top:52%;bottom:8%}.many-seats .table-center .card-back,.many-seats .table-center .card-inspect,.many-seats .table-center .empty-pile{height:7.5cqw;width:5.5cqw}.many-seats .table-label{left:5%}
+}
