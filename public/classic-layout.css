@@ -1,0 +1,35 @@
+/* Personal Classic V1 layout; base styles retain the original three-column board. */
+.social-panel{display:flex;flex-direction:column;min-height:0;border:1px solid #d3c4ad88;border-radius:18px;background:linear-gradient(135deg,#222331cc,#111421bb);backdrop-filter:blur(10px);overflow:hidden;padding:14px;box-shadow:inset 0 1px #ffffff13,0 10px 25px #0004}
+.social-tabs{display:flex;gap:6px;padding-bottom:12px;border-bottom:1px solid #ffffff24;flex:none}
+.social-tabs button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;font:700 18px Georgia,serif;color:#bcb7af;background:transparent;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.social-tabs button[aria-selected=true]{color:#ffe7b5;background:#ffffff09;border-color:#cfb17c88;box-shadow:inset 0 -2px #cfb17c}
+.unread-badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:22px;height:22px;background:#ef7563;color:#201116;border-radius:20px;font:900 15px Arial,sans-serif;padding:0 5px}.unread-badge small{font-size:12px}
+.social-panel>[role=tabpanel]{display:flex;flex:1;min-height:0;overflow:hidden}.social-panel [hidden]{display:none!important}
+.social-panel .live-chat{position:static!important;inset:auto!important;width:100%!important;height:100%!important;flex:1;margin:0!important;padding:0!important;min-height:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;display:flex;flex-direction:column}
+.social-panel .live-chat h2{display:none}.social-panel .live-activity,.social-panel .chat-messages{width:100%;overflow:auto;flex:1;min-height:0;max-height:none;padding:8px 2px;scrollbar-width:thin}
+.social-entry{display:flex;align-items:flex-start;gap:12px;padding:14px 3px;border-bottom:1px solid #ffffff16;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.social-entry>div{min-width:0;flex:1}.social-entry strong{color:#f9deb0;font:700 15px Georgia,serif}.social-panel .social-entry p,.waiting-screen .social-entry p{margin:0;padding:0;border:0;background:none;font-size:14px;line-height:1.5;color:#e1dfd8}.social-panel .chat-messages .social-entry p{margin-top:6px;background:#ffffff0a;padding:8px;border-radius:9px}
+.social-entry .avatar,.social-entry .system-avatar{position:static!important;width:32px!important;height:32px!important;min-width:32px;display:inline-block;flex:none;margin:2px 1px;box-shadow:0 0 0 2px #b6996688;border-width:1px!important}.system-avatar{display:grid!important;place-items:center;color:#e6bb78;background:#222638;border-radius:50%;font-size:22px}.social-panel .chat-input{flex:none;margin-top:10px}.social-panel .chat-input input{min-width:0;font-size:14px!important}.social-panel .chat-input .button{font-size:14px}
+.approved-card{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;container-type:size;aspect-ratio:2/3}
+.approved-face{display:block;flex:none;width:min(100cqw,calc(100cqh * var(--card-ratio)));aspect-ratio:var(--card-ratio);background-repeat:no-repeat;border-radius:9%;overflow:hidden}
+.detail-layout>.approved-card{width:280px;height:400px;flex:none}.future-cards .approved-card{width:160px;height:230px}.hero-card>.approved-card{height:100%}
+.live-gallery .approved-card{height:260px}.dig-preview .approved-card{height:200px}.choice-cards .approved-card{height:180px}.reorder-cards .approved-card{height:170px;flex:1;min-height:80px}.reaction-banner .approved-card{max-height:180px}
+/* Twenty persistent portraits from the approved illustrated artwork. */
+.cat-avatar{background-image:var(--avatar-image)!important;background-size:var(--avatar-size)!important;background-position:var(--avatar-position)!important;border:3px solid #f3d59b!important;box-shadow:0 0 0 2px #1c2330,0 0 0 4px #b69966}
+.profile-badge .cat-avatar{display:inline-block;width:54px;height:54px;vertical-align:middle;margin-right:14px}
+
+.preview-try{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:18px 0}.preview-try small{width:100%}.appearance-options{display:grid;gap:12px;margin:16px 0}
+.tabletop-brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:bold}.tabletop-brand small,.seat-card-fan{display:none}.brand-cat{font-size:30px;color:#ed705b}.tabletop-room-info{flex:1;min-width:0}.room-player-count{margin-left:12px}.room-meta{overflow-wrap:anywhere}
+.cat-avatar{border-radius:50%;flex:none;overflow:hidden;background-color:#ffe7b8;display:inline-block}
+.social-panel{height:100%;background:#26231e;border-color:#514b3e;border-radius:12px;box-sizing:border-box}.social-tabs button{font-family:inherit;font-size:16px}.social-entry strong{font-family:inherit}.social-entry{gap:8px}.social-panel .social-entry p{font-size:14px}
+.hand-controls [data-action=play]:not(:disabled):hover,.hand-controls [data-action=play]:not(:disabled):focus-visible{background:#ffe6b4;color:#2b1715}
+.motion-off *{animation:none!important;transition:none!important}
+@media(min-width:1100px){
+ .table-page .room-strip{min-height:64px}.game-layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr) 250px}
+ .hand-controls{flex-wrap:wrap}.hand-controls .turn-actions{margin-left:auto;flex-wrap:wrap}.hand-help{display:none!important}
+ .reaction-banner .reorder-cards .approved-card,.reaction-banner .reorder-cards .original-card{height:clamp(110px,22dvh,190px);min-height:110px;flex:none;max-height:190px}
+ .hand-column .reaction-banner:has(.reorder-cards){overflow:auto;display:block}
+ .hand-column .reorder-cards{align-items:flex-start}.reorder-cards>div{min-width:0}
+ .hand-column .hand-card:focus-visible{outline:3px solid #ed705b;outline-offset:2px}
+}
+@media(max-width:1099px){.social-panel{height:380px}.tabletop-brand{font-size:14px}.table-page .room-strip{align-items:center}.tabletop-room-info{min-width:180px}.hand-column .hand-slot .hand-card{height:210px}.hand-column .hand{padding-top:10px}.game-sidebar{padding:0}}
