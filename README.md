@@ -17,3 +17,6 @@ Build: Node 24, npm run build. Tests: node --test tests/*.test.mjs. Practice cop
 
 ## Reference composition update
 Desktop gameplay now fits a fixed 1672:941 stage into the viewport with uniform scaling. Table bounds are 12% left, 11% top, 66% width, 45.2% height; chat is to its right, the action bar below it, and the hand below that. The activity log is the sole added left-side panel. Extra controls are available through the table menu. The user-provided reference image is used as a CSS sprite for its logo and cat portraits; original and illustrated card themes remain selectable.
+
+### Approved tinted card theme
+The illustrated theme covers all 45 distinct card types across the four modes. The six approved review sheets are preserved in `public/assets/tinted/`; `public/tinted-cards.json` maps each type to its exact sheet region. Cards display the approved artwork directly in hands, piles, inspection dialogs, choice panels, and the catalog. Original artwork remains a selectable local preference. Brief printed descriptions are summaries; the inspection dialog retains the full rules. The coverage test checks every mode against the artwork manifest. Version 1 remains separate.

@@ -1,0 +1,587 @@
+{
+  "defuse": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      35,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "skip": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      382,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "future": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      729,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "exploding": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      1075,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "nope": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      35,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "attack": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      382,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "alterNow": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      729,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "taco": {
+    "sheet": "/assets/tinted/sheet-1.png",
+    "rect": [
+      1075,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "favor": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      35,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "shuffle": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      382,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "potato": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      729,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "melon": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      1075,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "beard": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      35,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "rainbow": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      382,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "alter": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      729,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "bottom": {
+    "sheet": "/assets/tinted/sheet-2.png",
+    "rect": [
+      1075,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "feral": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      35,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "targeted": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      382,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "attackDead": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      729,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "lantern": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      1075,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "decat": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      35,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "electro": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      382,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "vampire": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      729,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "clairvoyance": {
+    "sheet": "/assets/tinted/sheet-3.png",
+    "rect": [
+      1075,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "clone": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      35,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "dig": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      382,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "feed": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      729,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "grave": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      1075,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "shuffleNow": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      35,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "superSkip": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      382,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "zombie": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      729,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "barking": {
+    "sheet": "/assets/tinted/sheet-4.png",
+    "rect": [
+      1075,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "bury": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      35,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "zombiecat": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      382,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "catomic": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      729,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "garbage": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      1075,
+      46,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "takeThat": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      35,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "imploding": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      382,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "mark": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      729,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "personal": {
+    "sheet": "/assets/tinted/sheet-5.png",
+    "rect": [
+      1075,
+      551,
+      339,
+      478
+    ],
+    "size": [
+      1448,
+      1086
+    ]
+  },
+  "reverse": {
+    "sheet": "/assets/tinted/sheet-6.png",
+    "rect": [
+      26,
+      50,
+      378,
+      590
+    ],
+    "size": [
+      1199,
+      1312
+    ]
+  },
+  "future5": {
+    "sheet": "/assets/tinted/sheet-6.png",
+    "rect": [
+      410,
+      50,
+      378,
+      590
+    ],
+    "size": [
+      1199,
+      1312
+    ]
+  },
+  "share": {
+    "sheet": "/assets/tinted/sheet-6.png",
+    "rect": [
+      795,
+      50,
+      378,
+      590
+    ],
+    "size": [
+      1199,
+      1312
+    ]
+  },
+  "streaking": {
+    "sheet": "/assets/tinted/sheet-6.png",
+    "rect": [
+      195,
+      662,
+      401,
+      590
+    ],
+    "size": [
+      1199,
+      1312
+    ]
+  },
+  "swap": {
+    "sheet": "/assets/tinted/sheet-6.png",
+    "rect": [
+      604,
+      662,
+      401,
+      590
+    ],
+    "size": [
+      1199,
+      1312
+    ]
+  }
+}
