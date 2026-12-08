@@ -15,6 +15,13 @@
       "when": 1796736359912,
       "tag": "0001_player_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796756170495,
+      "tag": "0002_material_retro_girl",
+      "breakpoints": true
     }
   ]
 }

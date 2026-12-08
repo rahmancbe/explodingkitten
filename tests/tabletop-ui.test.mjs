@@ -11,7 +11,7 @@ test('avatars stay consistent across viewers, messages, saved rooms, and profile
  assert.equal(va.chat[0].avatarId,va.players[0].avatarId);assert.equal(va.chat[0].playerId,a.id);
  const entry=va.log.find(m=>m.playerId===b.id);assert.equal(entry.avatarId,avatarFor(b));
  const restored=JSON.parse(JSON.stringify(r));assert.equal(avatarFor(restored.players[0]),avatarFor(a));
- const another=makePlayer('Alice','new-session',3000);another.accountId=a.accountId;assert.equal(avatarFor(another),avatarFor(a));
+ const another=makePlayer('Alice','new-session',3000);another.accountId=a.accountId;another.avatarId=a.avatarId;assert.equal(avatarFor(another),avatarFor(a));
  assert.ok(!JSON.stringify(va).includes('random-account-id'));
 });
 test('unread counts only new remote messages, clears on read, and resets per room',()=>{

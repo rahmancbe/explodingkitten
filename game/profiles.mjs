@@ -7,12 +7,15 @@ const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).joi
 export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));
 const random=()=>crypto.randomUUID().replaceAll('-','');
 export function suggestedUsername(name){const slug=name.normalize('NFKD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase().slice(0,16);return slug.length>=3?slug:(slug?slug+'cat':'player');}
-const publicProfile=p=>({id:p.id,username:p.username,name:p.name});
+const publicProfile=p=>({id:p.id,username:p.username,name:p.name,avatarId:p.avatar_id??p.avatarId});
+// Idempotent backfill: shuffle existing profiles once, then preserve their assignments.
+export async function ensureAvatars(db){if(!await db.prepare('SELECT id FROM player_accounts WHERE avatar_id IS NULL LIMIT 1').first())return;await db.prepare(`WITH shuffled AS (SELECT id,(ROW_NUMBER() OVER (ORDER BY random())-1)%20 AS avatar FROM player_accounts WHERE avatar_id IS NULL) UPDATE player_accounts SET avatar_id=(SELECT avatar FROM shuffled WHERE shuffled.id=player_accounts.id) WHERE avatar_id IS NULL`).run();}
+export async function roomAvatars(db,r){const ids=r.players.filter(p=>p.accountId).map(p=>p.accountId);if(!ids.length)return;const rows=await db.prepare('SELECT id,avatar_id FROM player_accounts WHERE id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();for(const p of r.players){const a=rows.results.find(a=>a.id===p.accountId);if(a)p.avatarId=a.avatar_id;}}
 function cookieValue(request){const value=request.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:null;}
 function sessionCookie(request,token,remember=true){return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict${new URL(request.url).protocol==='https:'?'; Secure':''}${token?(remember?`; Max-Age=${TTL/1000}`:''):'; Max-Age=0'}`;}
 export async function getProfile(request,db,now=Date.now()){
- const token=cookieValue(request);if(!token)return null;
- return db.prepare('SELECT a.id,a.username,a.name FROM player_accounts a JOIN player_sessions s ON s.account_id=a.id WHERE s.token_hash=? AND s.expires>?').bind(await digest(token),now).first();
+ await ensureAvatars(db);const token=cookieValue(request);if(!token)return null;
+ const account=await db.prepare('SELECT a.id,a.username,a.name,a.avatar_id FROM player_accounts a JOIN player_sessions s ON s.account_id=a.id WHERE s.token_hash=? AND s.expires>?').bind(await digest(token),now).first();return account?publicProfile(account):null;
 }
 async function pinHash(pin,salt){const key=await crypto.subtle.importKey('raw',encoder.encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256));}
 function equal(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
@@ -41,9 +44,10 @@ export async function handleProfile(request,env){try{
   if(!/^[a-z0-9][a-z0-9_]{2,19}$/.test(requested))fail('Username must be 3–20 letters, numbers or underscores, starting with a letter or number.');
   const automatic=!a.username||(a.usernameAuto===true&&requested===suggested);
   const id=crypto.randomUUID(),salt=random(),hash=await pinHash(a.pin,salt);
+  const chosen=await db.prepare(`WITH RECURSIVE pool(n) AS (SELECT 0 UNION ALL SELECT n+1 FROM pool WHERE n<19) SELECT n FROM pool LEFT JOIN player_accounts a ON a.avatar_id=n GROUP BY n ORDER BY COUNT(a.id),random() LIMIT 1`).first();
   for(let suffix=1;suffix<=1000;suffix++){
    const username=suffix===1?requested:`${requested.slice(0,16)}${suffix}`;
-   await db.prepare('INSERT OR IGNORE INTO player_accounts(id,username,name,pin_hash,salt,signup_key,created) VALUES (?,?,?,?,?,?,?)').bind(id,username,name,hash,salt,signupKey,now).run();
+   await db.prepare('INSERT OR IGNORE INTO player_accounts(id,username,name,pin_hash,salt,signup_key,created,avatar_id) VALUES (?,?,?,?,?,?,?,?)').bind(id,username,name,hash,salt,signupKey,now,chosen.n).run();
    const saved=await db.prepare('SELECT * FROM player_accounts WHERE signup_key=?').bind(signupKey).first();
    if(saved){if(!equal(await pinHash(a.pin,saved.salt),saved.pin_hash))fail('That signup request has already been used.',409);return session(request,db,saved,a.remember!==false,now);}
    if(!automatic)fail('That username is already taken. Choose another username.',409);

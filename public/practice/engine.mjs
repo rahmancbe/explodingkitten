@@ -16,9 +16,9 @@ export function shuffle(deck){for(let i=deck.length-1;i>0;i--){const j=randomInt
 export const newCard=type=>({id:crypto.randomUUID(),type,art:randomInt(COUNTS[type]||1)});
 const living=r=>r.players.filter(p=>p.alive);
 const player=(r,id)=>r.players.find(p=>p.id===id);
-export function avatarFor(p){if(!p.accountId&&Number.isInteger(p.avatarId))return p.avatarId;let hash=2166136261;for(const c of String(p.accountId||p.id))hash=Math.imul(hash^c.charCodeAt(0),16777619);return (hash>>>0)%3;}
+export function avatarFor(p){if(Number.isInteger(p.avatarId)&&p.avatarId>=0&&p.avatarId<20)return p.avatarId;let hash=2166136261;for(const c of String(p.accountId||p.id))hash=Math.imul(hash^c.charCodeAt(0),16777619);return (hash>>>0)%20;}
 const log=(r,text,now)=>{const matches=r.players.filter(p=>text.startsWith(p.name+' '));const actor=matches.length===1?matches[0]:null;r.log.push({id:crypto.randomUUID(),text,at:now,...(actor?{playerId:actor.id,avatarId:avatarFor(actor)}:{})});r.log=r.log.slice(-60);};
-export function makePlayer(name,tokenHash,now){requireThat(typeof name==='string'&&name.trim().length>=1&&name.trim().length<=24,'Use a name with 1–24 characters.');return {id:crypto.randomUUID(),avatarId:randomInt(3),name:name.trim(),tokenHash,hand:[],alive:true,ready:false,seen:now};}
+export function makePlayer(name,tokenHash,now){requireThat(typeof name==='string'&&name.trim().length>=1&&name.trim().length<=24,'Use a name with 1–24 characters.');return {id:crypto.randomUUID(),avatarId:randomInt(20),name:name.trim(),tokenHash,hand:[],alive:true,ready:false,seen:now};}
 export function createRoom(code,p,now){p.ready=true;return {mode:'party',edition:'party',code,host:p.id,players:[p],phase:'lobby',deck:[],discard:[],pending:null,turn:null,owed:1,attacked:false,turnNumber:0,deadline:0,log:[],chat:[],receipts:[],round:0,created:now};}
 const dead=r=>r.players.filter(p=>!p.alive);
 const isZombie=r=>modeOf(r)==='zombie';

@@ -8,6 +8,7 @@ export const limits = sqliteTable('request_limits', {
 });
 
 export const playerAccounts = sqliteTable('player_accounts', {
+ avatarId: integer('avatar_id'),
  id: text('id').primaryKey(), username: text('username').notNull().unique(), name: text('name').notNull(),
  pinHash: text('pin_hash').notNull(), salt: text('salt').notNull(), signupKey: text('signup_key').notNull().unique(), created: integer('created').notNull()
 });

@@ -1,4 +1,4 @@
-import {getProfile,resultStatements} from './profiles.mjs';
+import {getProfile,resultStatements,roomAvatars} from './profiles.mjs';
 import {GameError,makePlayer,createRoom,join,act,tick,view} from './engine.mjs';
 const headers={'content-type':'application/json; charset=utf-8','cache-control':'no-store, private','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
@@ -27,18 +27,18 @@ export async function handle(request,env,code=null){try{
   if(request.method!=='POST')fail('Room code required.',404);
   const identity=await hash(`${tokenHash}:${body.requestId}`);code=identity.slice(0,12).toUpperCase();
   const previous=await db.prepare('SELECT state,version FROM rooms WHERE code=? AND expires>?').bind(code,now).first();
-  if(previous){const r=JSON.parse(previous.state),p=r.players.find(p=>p.tokenHash===tokenHash);if(p){if(p.accountId&&p.accountId!==account?.id)fail('Sign in to the profile that owns this seat.',401);return json({...view(r,p.id,now),revision:r.revision??0});}}
+  if(previous){const r=JSON.parse(previous.state),p=r.players.find(p=>p.tokenHash===tokenHash);if(p){if(p.accountId&&p.accountId!==account?.id)fail('Sign in to the profile that owns this seat.',401);await roomAvatars(db,r);return json({...view(r,p.id,now),revision:r.revision??0});}}
   await rate(db,`create:${await hash(request.headers.get('cf-connecting-ip')||tokenHash)}`,now,30);
-  const p=makePlayer(account?.name||body.name,tokenHash,now);if(account)p.accountId=account.id;const r=createRoom(code,p,now);r.revision=1;
+  const p=makePlayer(account?.name||body.name,tokenHash,now);if(account){p.accountId=account.id;p.avatarId=account.avatarId;};const r=createRoom(code,p,now);r.revision=1;
   await db.prepare('INSERT INTO rooms(code,state,version,expires) VALUES (?,?,0,?)').bind(code,JSON.stringify(r),now+7*86400000).run();
   // Bounded opportunistic expiry cleanup; never exposes or lists other rooms.
   await db.batch([db.prepare('DELETE FROM rooms WHERE code IN (SELECT code FROM rooms WHERE expires<? LIMIT 10)').bind(now),db.prepare('DELETE FROM request_limits WHERE key IN (SELECT key FROM request_limits WHERE expires<? LIMIT 20)').bind(now)]);
-  return json({...view(r,p.id,now),revision:r.revision},201);
+  await roomAvatars(db,r);return json({...view(r,p.id,now),revision:r.revision},201);
  }
  code=code.toUpperCase();if(!/^[A-F0-9]{12}$/.test(code))fail('Use the 12-character room code.',404);
  for(let retry=0;retry<16;retry++){
   const row=await db.prepare('SELECT state,version FROM rooms WHERE code=? AND expires>?').bind(code,now).first();if(!row)fail('Room not found or expired. Check the invitation code.',404);
-  const r=JSON.parse(row.state);let p=r.players.find(p=>p.tokenHash===tokenHash);
+  const r=JSON.parse(row.state);await roomAvatars(db,r);let p=r.players.find(p=>p.tokenHash===tokenHash);
   if(body.type!=='join'&&!p)fail('Join this room first.',403);
   if(p?.accountId&&p.accountId!==account?.id)fail('Sign in to the profile that owns this seat.',401);
   let dirty=false;
@@ -50,7 +50,7 @@ export async function handle(request,env,code=null){try{
     if(body.type==='join'){
      const owned=account&&r.players.find(q=>q.accountId===account.id);
      if(owned){if(p&&p.id!==owned.id)fail('This profile already has a seat in the room.',409);p=owned;p.tokenHash=tokenHash;p.seen=now;}
-     else{const seat=makePlayer(account?seatName(r,account):body.name,tokenHash,now);if(account)seat.accountId=account.id;p=join(r,seat,now);}
+     else{const seat=makePlayer(account?seatName(r,account):body.name,tokenHash,now);if(account){seat.accountId=account.id;seat.avatarId=account.avatarId;};p=join(r,seat,now);}
     }
     else {if(body.type!=='heartbeat'&&body.type!=='chat'&&body.revision!==r.revision)fail('The table changed. Review the latest state and try again.',409);act(r,p.id,body,now);if(body.type==='start')r.ranking=r.players.map(q=>({playerId:q.id,accountId:q.accountId||null}));}
     if(body.type!=='heartbeat')r.revision=(r.revision??0)+1;
@@ -62,7 +62,7 @@ export async function handle(request,env,code=null){try{
    const results=await db.batch([update,...resultStatements(db,r,stateJSON,row.version+1,now)]);if(!results[0].meta.changes)continue;
   }
   if(body.type==='leave')return json({left:true});
-  return json({...view(r,p.id,now),revision:r.revision??0});
+  await roomAvatars(db,r);return json({...view(r,p.id,now),revision:r.revision??0});
  }
  return json({error:'The room is busy. Please try again.'},409);
  }catch(e){if(e instanceof GameError)return json({error:e.message},e.status);console.error('Game API error',e.message);return json({error:'The server could not complete that action. Reconnecting…'},500);}}
