@@ -109,3 +109,6 @@ body.game-focus .app-header{display:none}
  .table-page .room-buttons{gap:6px;margin:0}
  .table-page .room-buttons .button{min-height:38px;padding:7px 10px;font-size:13px}
 }
+
+.table-page .room-buttons .focus-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;min-height:40px;padding:7px;color:var(--cream,#fff8ec)}
+.focus-toggle svg{display:block;flex:none}
