@@ -67,3 +67,12 @@
 .mode-settings{border-bottom:1px solid #ffffff25;margin-bottom:24px;padding-bottom:20px}.mode-settings form{display:grid;gap:10px;margin-top:12px}.mode-settings label{font-size:14px}.mode-settings select{width:100%;min-width:0}.mode-settings .button{justify-self:start}.mode-settings p{font-size:14px}
 .mode-choice .button{margin:6px 6px 0 0}.mode-choice form{display:grid;gap:10px}.dig-preview{height:150px;margin:10px 0}.dig-preview img{height:100%;width:auto;max-width:100%;margin:auto}.choice-cards{display:flex;gap:8px;overflow:auto}.choice-cards button{min-width:100px;max-width:140px}.table-label{flex-wrap:wrap;line-height:1.4}.table-label>span{display:block}.opponent small{display:block}.hand-column .mode-choice.large-choice{position:absolute;z-index:3;top:76px;left:12px;right:12px;bottom:72px;max-height:none;background:#332d22;overflow:auto}.large-choice .dig-preview{height:clamp(120px,25dvh,220px)}
 @media(max-width:1099px){.hand-column .mode-choice.large-choice{position:static}.table-label{max-width:none}}
+/* Saved profiles and club scores share the existing palette. */
+.profile-panel{max-width:660px;padding:24px;border:1px solid #504d43;border-radius:16px;background:#22211c;margin:22px 0}
+.profile-panel hr{border:0;border-top:1px solid #504d43;margin:24px 0}
+.profile-badge{display:grid;gap:7px;margin:8px 0 18px}.profile-badge small{font-size:14px;color:#c7c4b5;overflow-wrap:anywhere}
+.remember-choice{display:flex!important;align-items:center;gap:10px;font-size:14px!important;margin:12px 0!important}.remember-choice input{width:18px;height:18px;accent-color:#df594b}
+.profile-switch{font-size:15px;text-align:left;margin:5px 0 15px;text-decoration:underline}
+.generated-username{display:block;font-size:24px;padding:16px;background:#343d32;border-radius:10px;overflow-wrap:anywhere}
+.leader-filters{margin:22px 0 14px}.leader-table-wrap{overflow-x:auto;margin-top:24px;border:1px solid #504d43;border-radius:14px}.leader-table{width:100%;border-collapse:collapse;min-width:610px}.leader-table th,.leader-table td{text-align:left;padding:16px;border-bottom:1px solid #454238}.leader-table th{font-size:14px;color:#c7c4b5}.leader-table td small{display:block;margin-top:5px;color:#c7c4b5;font-size:13px}.leader-table .your-score{background:#303f33}.leaderboard-screen>p{max-width:850px;line-height:1.6}
+@media(min-width:1100px){.main-nav{gap:16px}.main-nav a{font-size:14px}}
