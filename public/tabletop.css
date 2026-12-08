@@ -148,3 +148,9 @@ body{background:radial-gradient(ellipse at 48% 20%,#222536 0,#121421 65%,#0d101a
  .social-panel .social-entry p{font-size:clamp(13px,.95cqw,16px)}
 }
 @media(max-width:1099px){.social-panel{height:400px}.game-sidebar{width:100%}}
+/* Compact, transparent game branding and explicit action-button contrast. */
+.tabletop-brand{background:none!important;height:auto;gap:8px;font-size:18px;line-height:1.05}
+.tabletop-brand>*{visibility:visible!important}.tabletop-brand .brand-cat{font-size:32px}.tabletop-brand small{display:none}
+.hand-controls [data-action=play]:not(:disabled):hover,.hand-controls [data-action=play]:not(:disabled):focus-visible{background:#ffe6b4;color:#2b1715;border-color:#fff0d3;filter:none}
+.hand-controls [data-action=play]:not(:disabled):active{background:#f3c989;color:#2b1715}
+@media(min-width:1100px){.tabletop-brand{left:2%;top:1.8%;width:21%;height:5.5%;display:flex;align-items:center;font-size:clamp(16px,1.35cqw,23px)}.tabletop-brand .brand-cat{font-size:2.4cqw}}
