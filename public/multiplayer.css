@@ -76,3 +76,36 @@
 .generated-username{display:block;font-size:24px;padding:16px;background:#343d32;border-radius:10px;overflow-wrap:anywhere}
 .leader-filters{margin:22px 0 14px}.leader-table-wrap{overflow-x:auto;margin-top:24px;border:1px solid #504d43;border-radius:14px}.leader-table{width:100%;border-collapse:collapse;min-width:610px}.leader-table th,.leader-table td{text-align:left;padding:16px;border-bottom:1px solid #454238}.leader-table th{font-size:14px;color:#c7c4b5}.leader-table td small{display:block;margin-top:5px;color:#c7c4b5;font-size:13px}.leader-table .your-score{background:#303f33}.leaderboard-screen>p{max-width:850px;line-height:1.6}
 @media(min-width:1100px){.main-nav{gap:16px}.main-nav a{font-size:14px}}
+/* Navigation scrolls normally; focus mode gives the game the full viewport. */
+.app-header{position:static;top:auto}
+body.game-focus .app-header{display:none}
+.table-page .room-strip h1{font-size:19px;line-height:1.2}
+.table-page .room-meta{margin-top:3px}
+.focus-toggle{white-space:nowrap}
+@media(min-width:1100px){
+ body:has(.table-page){height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:block}
+ body:has(.table-page) #app{display:block;min-height:0}
+ .table-page{height:100dvh;min-height:540px;padding:0 16px 12px;flex:none}
+ .table-page .room-strip{min-height:52px;gap:12px}
+ .table-page .room-buttons{gap:8px;margin:4px 0}
+ .table-page .room-buttons .button{min-height:36px;padding:6px 12px;font-size:14px}
+ .game-layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) 250px;gap:12px}
+ .game-layout>.table-surface{padding-top:14px}
+ .board-heading{font-size:17px;margin-bottom:12px}
+ .hand-column{padding:10px;gap:6px}
+ .hand-column .turn-panel{padding-bottom:6px}
+ .hand-column .your-identity .avatar{width:36px;height:36px;font-size:21px}
+ .hand-column .your-identity{flex-basis:37%}
+ .hand-column .turn-prompt h2{font-size:17px}
+ .hand-column .hand-label{padding-bottom:3px}
+ .hand-column .hand-card{max-height:calc(50cqh - 23px)}
+ .hand-column .hand{gap:6px 10px}
+ .game-sidebar .sidebar-footnote{display:none}
+ .game-sidebar .activity-panel{flex-basis:27%}
+ .hand-controls{padding-top:8px}
+}
+@media(max-width:1099px){
+ .table-page .room-strip{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+ .table-page .room-buttons{gap:6px;margin:0}
+ .table-page .room-buttons .button{min-height:38px;padding:7px 10px;font-size:13px}
+}
