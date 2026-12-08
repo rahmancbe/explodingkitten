@@ -123,3 +123,28 @@ body{background:radial-gradient(ellipse at 48% 20%,#222536 0,#121421 65%,#0d101a
  .many-seats .party-opponents .opponent{width:100%;padding:.4cqw .4cqw .4cqw 2.7cqw}.many-seats .party-opponents .opponent:nth-child(3) .avatar{left:0;right:auto}
 }
 @media(min-width:1100px){.hand-column .hand-card{height:14.1cqw}.hand-column .turn-prompt h2{max-width:16cqw;overflow:hidden;text-overflow:ellipsis}}
+/* Preview: woven green felt, polished timber rail, shared conversation panel. */
+.game-layout>.table-surface{
+ border-color:transparent;
+ background:radial-gradient(ellipse at 48% 40%,#001a0600 20%,#00180766 75%,#001006bb 100%) padding-box,url('/textures/felt.svg') padding-box,url('/textures/wood.svg') border-box;
+ background-size:auto,256px 256px,100% 100%;background-blend-mode:normal;
+ box-shadow:inset 0 0 0 2px #c18c4b,inset 0 0 14px 5px #000b,0 0 0 2px #3b2417,0 9px 0 #26180f,0 18px 25px #0008;
+}
+.social-panel{display:flex;flex-direction:column;min-height:0;border:1px solid #d3c4ad88;border-radius:18px;background:linear-gradient(135deg,#222331cc,#111421bb);backdrop-filter:blur(10px);overflow:hidden;padding:14px;box-shadow:inset 0 1px #ffffff13,0 10px 25px #0004}
+.social-tabs{display:flex;gap:6px;padding-bottom:12px;border-bottom:1px solid #ffffff24;flex:none}
+.social-tabs button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;font:700 18px Georgia,serif;color:#bcb7af;background:transparent;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.social-tabs button[aria-selected=true]{color:#ffe7b5;background:#ffffff09;border-color:#cfb17c88;box-shadow:inset 0 -2px #cfb17c}
+.unread-badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:22px;height:22px;background:#ef7563;color:#201116;border-radius:20px;font:900 15px Arial,sans-serif;padding:0 5px}.unread-badge small{font-size:12px}
+.social-panel>[role=tabpanel]{display:flex;flex:1;min-height:0;overflow:hidden}.social-panel [hidden]{display:none!important}
+.social-panel .live-chat{position:static!important;inset:auto!important;width:100%!important;height:100%!important;flex:1;margin:0!important;padding:0!important;min-height:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;display:flex;flex-direction:column}
+.social-panel .live-chat h2{display:none}.social-panel .live-activity,.social-panel .chat-messages{width:100%;overflow:auto;flex:1;min-height:0;max-height:none;padding:8px 2px;scrollbar-width:thin}
+.social-entry{display:flex;align-items:flex-start;gap:12px;padding:14px 3px;border-bottom:1px solid #ffffff16;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.social-entry>div{min-width:0;flex:1}.social-entry strong{color:#f9deb0;font:700 15px Georgia,serif}.social-panel .social-entry p,.waiting-screen .social-entry p{margin:0;padding:0;border:0;background:none;font-size:14px;line-height:1.5;color:#e1dfd8}.social-panel .chat-messages .social-entry p{margin-top:6px;background:#ffffff0a;padding:8px;border-radius:9px}
+.social-entry .avatar,.social-entry .system-avatar{position:static!important;width:32px!important;height:32px!important;min-width:32px;display:inline-block;flex:none;margin:2px 1px;box-shadow:0 0 0 2px #b6996688;border-width:1px!important}.system-avatar{display:grid!important;place-items:center;color:#e6bb78;background:#222638;border-radius:50%;font-size:22px}.social-panel .chat-input{flex:none;margin-top:10px}.social-panel .chat-input input{min-width:0;font-size:14px!important}.social-panel .chat-input .button{font-size:14px}
+@media(min-width:1100px){
+ .game-sidebar .social-panel{position:absolute;left:80.5%;top:11%;width:18.8%;height:53.7%;box-sizing:border-box;z-index:4;padding:.8cqw}
+ .social-tabs{padding-bottom:.65cqw}.social-tabs button{font-size:clamp(16px,1.25cqw,22px);min-height:2.8cqw}
+ .social-entry{gap:.7cqw;padding:.85cqw .2cqw}.social-entry .avatar,.social-entry .system-avatar{width:2.2cqw!important;height:2.2cqw!important;min-width:2.2cqw}
+ .social-panel .social-entry p{font-size:clamp(13px,.95cqw,16px)}
+}
+@media(max-width:1099px){.social-panel{height:400px}.game-sidebar{width:100%}}
