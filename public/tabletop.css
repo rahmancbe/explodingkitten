@@ -221,3 +221,32 @@ body{background:radial-gradient(ellipse at 48% 20%,#222536 0,#121421 65%,#0d101a
  .many-seats .party-opponents .avatar,.many-seats .party-opponents .opponent:nth-child(3) .avatar{width:2.5cqw;height:2.5cqw;left:0;top:.4cqw}.many-seats .party-opponents .opponent strong{font-size:.9cqw}.many-seats .party-opponents .opponent>div{font-size:.8cqw}.many-seats .party-opponents .opponent small{font-size:.6cqw}
  .many-seats .table-center{top:52%;bottom:8%}.many-seats .table-center .card-back,.many-seats .table-center .card-inspect,.many-seats .table-center .empty-pile{height:7.5cqw;width:5.5cqw}.many-seats .table-label{left:5%}
 }
+
+/* Approved capsule silhouette and persistent turquoise turn indicator.
+   This stylesheet is disabled when Classic V1 is selected. */
+.party-opponents .opponent.active-player{
+ border-color:#79ffd3;outline:2px solid #79ffd3;outline-offset:2px;
+ background:linear-gradient(135deg,#173a36,#101d27);
+ box-shadow:0 0 8px #72ffd5b3,0 0 20px #45ebc260;
+}
+.party-opponents .opponent.active-player .avatar{
+ border-color:#91ffdc!important;
+ box-shadow:0 0 0 2px #112c29,0 0 0 4px #79ffd3,0 0 16px #45ebc280;
+}
+.party-opponents .opponent.active-player>div>small:first-of-type{
+ display:inline-flex;align-items:center;margin-top:3px;padding:2px 7px;
+ border-radius:999px;background:#8bffda;color:#092b23;font-size:0;line-height:1;
+}
+.party-opponents .opponent.active-player>div>small:first-of-type:after{
+ content:'ACTIVE';font:800 10px/1.1 Arial,sans-serif;letter-spacing:.04em;
+}
+@keyframes gentle-turn{
+ 0%,100%{box-shadow:0 0 8px #72ffd5b3,0 0 20px #45ebc260}
+ 50%{box-shadow:0 0 10px #72ffd5cc,0 0 24px #45ebc280}
+}
+@media(min-width:1100px){
+ .game-layout>.table-surface,.game-layout>.table-surface.many-seats{border-radius:9999px}
+ .party-opponents .opponent.active-player>div>small:first-of-type{margin-top:.15cqw;padding:.15cqw .45cqw}
+ .party-opponents .opponent.active-player>div>small:first-of-type:after{font-size:.7cqw}
+ .many-seats .party-opponents .opponent.active-player>div>small:first-of-type:after{font-size:.65cqw}
+}
