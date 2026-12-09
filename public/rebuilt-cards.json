@@ -1,0 +1,600 @@
+{
+  "defuse": {
+    "sheet": "/assets/rebuilt-original/sheet-1.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      18,
+      10,
+      415,
+      583
+    ]
+  },
+  "nope": {
+    "sheet": "/assets/rebuilt-original/sheet-1.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      447,
+      10,
+      418,
+      583
+    ]
+  },
+  "skip": {
+    "sheet": "/assets/rebuilt-original/sheet-1.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      878,
+      10,
+      418,
+      583
+    ]
+  },
+  "attack": {
+    "sheet": "/assets/rebuilt-original/sheet-1.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      213,
+      605,
+      434,
+      552
+    ]
+  },
+  "exploding": {
+    "sheet": "/assets/rebuilt-original/sheet-1.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      666,
+      605,
+      434,
+      552
+    ]
+  },
+  "favor": {
+    "sheet": "/assets/rebuilt-original/sheet-2.png",
+    "size": [
+      1774,
+      887
+    ],
+    "rect": [
+      19,
+      23,
+      569,
+      840
+    ]
+  },
+  "shuffle": {
+    "sheet": "/assets/rebuilt-original/sheet-2.png",
+    "size": [
+      1774,
+      887
+    ],
+    "rect": [
+      602,
+      23,
+      571,
+      840
+    ]
+  },
+  "future": {
+    "sheet": "/assets/rebuilt-original/sheet-2.png",
+    "size": [
+      1774,
+      887
+    ],
+    "rect": [
+      1186,
+      23,
+      570,
+      840
+    ]
+  },
+  "taco": {
+    "sheet": "/assets/rebuilt-original/sheet-3.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      22,
+      22,
+      411,
+      559
+    ]
+  },
+  "melon": {
+    "sheet": "/assets/rebuilt-original/sheet-3.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      447,
+      22,
+      416,
+      560
+    ]
+  },
+  "potato": {
+    "sheet": "/assets/rebuilt-original/sheet-3.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      877,
+      22,
+      413,
+      559
+    ]
+  },
+  "rainbow": {
+    "sheet": "/assets/rebuilt-original/sheet-3.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      220,
+      603,
+      425,
+      560
+    ]
+  },
+  "beard": {
+    "sheet": "/assets/rebuilt-original/sheet-3.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "rect": [
+      666,
+      603,
+      425,
+      560
+    ]
+  },
+  "alter": {
+    "sheet": "/assets/rebuilt-original/sheet-4.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      138,
+      14,
+      455,
+      628
+    ]
+  },
+  "bottom": {
+    "sheet": "/assets/rebuilt-original/sheet-4.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      605,
+      14,
+      456,
+      628
+    ]
+  },
+  "feral": {
+    "sheet": "/assets/rebuilt-original/sheet-4.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      139,
+      658,
+      455,
+      640
+    ]
+  },
+  "targeted": {
+    "sheet": "/assets/rebuilt-original/sheet-4.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      605,
+      658,
+      455,
+      640
+    ]
+  },
+  "attackDead": {
+    "sheet": "/assets/rebuilt-original/sheet-5.png",
+    "size": [
+      1129,
+      1393
+    ],
+    "rect": [
+      64,
+      13,
+      491,
+      675
+    ]
+  },
+  "lantern": {
+    "sheet": "/assets/rebuilt-original/sheet-5.png",
+    "size": [
+      1129,
+      1393
+    ],
+    "rect": [
+      573,
+      13,
+      491,
+      675
+    ]
+  },
+  "decat": {
+    "sheet": "/assets/rebuilt-original/sheet-5.png",
+    "size": [
+      1129,
+      1393
+    ],
+    "rect": [
+      64,
+      703,
+      491,
+      673
+    ]
+  },
+  "electro": {
+    "sheet": "/assets/rebuilt-original/sheet-5.png",
+    "size": [
+      1129,
+      1393
+    ],
+    "rect": [
+      573,
+      703,
+      491,
+      673
+    ]
+  },
+  "vampire": {
+    "sheet": "/assets/rebuilt-original/sheet-6.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      131,
+      10,
+      462,
+      637
+    ]
+  },
+  "clairvoyance": {
+    "sheet": "/assets/rebuilt-original/sheet-6.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      606,
+      10,
+      463,
+      637
+    ]
+  },
+  "clone": {
+    "sheet": "/assets/rebuilt-original/sheet-6.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      132,
+      660,
+      461,
+      640
+    ]
+  },
+  "dig": {
+    "sheet": "/assets/rebuilt-original/sheet-6.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      607,
+      660,
+      462,
+      640
+    ]
+  },
+  "feed": {
+    "sheet": "/assets/rebuilt-original/sheet-7.png",
+    "size": [
+      1150,
+      1367
+    ],
+    "rect": [
+      86,
+      10,
+      482,
+      650
+    ]
+  },
+  "grave": {
+    "sheet": "/assets/rebuilt-original/sheet-7.png",
+    "size": [
+      1150,
+      1367
+    ],
+    "rect": [
+      583,
+      10,
+      482,
+      650
+    ]
+  },
+  "shuffleNow": {
+    "sheet": "/assets/rebuilt-original/sheet-7.png",
+    "size": [
+      1150,
+      1367
+    ],
+    "rect": [
+      87,
+      673,
+      481,
+      676
+    ]
+  },
+  "superSkip": {
+    "sheet": "/assets/rebuilt-original/sheet-7.png",
+    "size": [
+      1150,
+      1367
+    ],
+    "rect": [
+      583,
+      674,
+      482,
+      675
+    ]
+  },
+  "zombie": {
+    "sheet": "/assets/rebuilt-original/sheet-8.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      122,
+      9,
+      469,
+      638
+    ]
+  },
+  "alterNow": {
+    "sheet": "/assets/rebuilt-original/sheet-8.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      608,
+      9,
+      469,
+      638
+    ]
+  },
+  "barking": {
+    "sheet": "/assets/rebuilt-original/sheet-8.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      122,
+      660,
+      470,
+      630
+    ]
+  },
+  "bury": {
+    "sheet": "/assets/rebuilt-original/sheet-8.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      608,
+      660,
+      469,
+      630
+    ]
+  },
+  "zombiecat": {
+    "sheet": "/assets/rebuilt-original/sheet-9.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      122,
+      10,
+      469,
+      632
+    ]
+  },
+  "catomic": {
+    "sheet": "/assets/rebuilt-original/sheet-9.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      607,
+      10,
+      471,
+      633
+    ]
+  },
+  "garbage": {
+    "sheet": "/assets/rebuilt-original/sheet-9.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      122,
+      656,
+      470,
+      646
+    ]
+  },
+  "takeThat": {
+    "sheet": "/assets/rebuilt-original/sheet-9.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      608,
+      658,
+      471,
+      644
+    ]
+  },
+  "imploding": {
+    "sheet": "/assets/rebuilt-original/sheet-10.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      117,
+      12,
+      473,
+      629
+    ]
+  },
+  "mark": {
+    "sheet": "/assets/rebuilt-original/sheet-10.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      608,
+      12,
+      473,
+      629
+    ]
+  },
+  "personal": {
+    "sheet": "/assets/rebuilt-original/sheet-10.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      116,
+      656,
+      474,
+      637
+    ]
+  },
+  "reverse": {
+    "sheet": "/assets/rebuilt-original/sheet-10.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "rect": [
+      608,
+      656,
+      475,
+      637
+    ]
+  },
+  "future5": {
+    "sheet": "/assets/rebuilt-original/sheet-11.png",
+    "size": [
+      1144,
+      1375
+    ],
+    "rect": [
+      83,
+      15,
+      482,
+      659
+    ]
+  },
+  "share": {
+    "sheet": "/assets/rebuilt-original/sheet-11.png",
+    "size": [
+      1144,
+      1375
+    ],
+    "rect": [
+      579,
+      15,
+      482,
+      659
+    ]
+  },
+  "streaking": {
+    "sheet": "/assets/rebuilt-original/sheet-11.png",
+    "size": [
+      1144,
+      1375
+    ],
+    "rect": [
+      84,
+      691,
+      481,
+      665
+    ]
+  },
+  "swap": {
+    "sheet": "/assets/rebuilt-original/sheet-11.png",
+    "size": [
+      1144,
+      1375
+    ],
+    "rect": [
+      579,
+      691,
+      482,
+      665
+    ]
+  },
+  "explodingZombie": {
+    "sheet": "/assets/rebuilt-original/sheet-12.png",
+    "size": [
+      1071,
+      1468
+    ],
+    "rect": [
+      29,
+      23,
+      1012,
+      1409
+    ]
+  }
+}
