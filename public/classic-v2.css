@@ -34,3 +34,4 @@ body[data-layout=classic2] .hand-column .hand-slot{width:100%;min-width:0;flex-b
 body[data-layout=classic2] .table-center .deck-button{width:100%;height:auto;aspect-ratio:auto}
 body[data-layout=classic2] .table-center .card-back{aspect-ratio:auto}
 body[data-layout=classic2] .table-center .pile{flex:1;min-width:0}
+body[data-layout=classic2] .hand-column .hand-card{min-width:0;max-width:100%;background:transparent;border-radius:8px}
