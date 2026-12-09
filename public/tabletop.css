@@ -250,3 +250,86 @@ body{background:radial-gradient(ellipse at 48% 20%,#222536 0,#121421 65%,#0d101a
  .party-opponents .opponent.active-player>div>small:first-of-type:after{font-size:.7cqw}
  .many-seats .party-opponents .opponent.active-player>div>small:first-of-type:after{font-size:.65cqw}
 }
+
+/* Approved action dock, uncluttered active badge, and compact activity feed. */
+#activity-content .social-entry{padding:9px 0;gap:10px;align-items:center}
+#activity-content .social-entry .avatar,#activity-content .social-entry .system-avatar{width:26px!important;height:26px!important;min-width:26px;flex:0 0 26px;border-width:1px!important;box-shadow:none}
+#activity-content .social-entry p{font-size:14px;line-height:1.35;margin:0}
+.party-opponents .opponent.active-player{outline:none;border:2px solid #79ffd3}
+.party-opponents .opponent.active-player .avatar{box-shadow:0 0 10px #45ebc270;border:2px solid #79ffd3!important}
+.action-dock .dock-identity{display:flex;align-items:center;gap:12px}
+.action-dock .dock-identity .avatar{width:44px;height:44px;flex:none}
+.action-dock .dock-message strong{display:block}
+.action-dock .dock-message p{margin:6px 0 0}
+.action-dock .dock-clock{display:flex;flex-direction:column;align-items:center;gap:5px}
+.action-dock .dock-clock>span{font:bold 30px/1 Georgia,serif;color:#ff8b77}
+.action-dock .dock-clock small{font:700 10px/1.2 Arial,sans-serif;letter-spacing:2px}
+.action-dock progress{width:100%;height:8px;accent-color:#f47b66;border:0;border-radius:10px;overflow:hidden}
+.action-dock progress::-webkit-progress-bar{background:#454550}
+.action-dock progress::-webkit-progress-value{background:#f47b66}
+.action-dock progress::-moz-progress-bar{background:#f47b66}
+.action-dock .dock-actions{display:flex;gap:10px}
+.action-dock .dock-actions .button{min-height:48px;white-space:normal}
+.action-dock .button:disabled{opacity:1;background:#30303b;border-color:#66616a;color:#aaa5a4;box-shadow:none}
+@media(max-width:1099px){
+ .hand-column .action-dock{display:grid;grid-template-columns:1fr auto;gap:16px;padding:18px}
+ .action-dock .dock-message{grid-column:1/-1;grid-row:2}
+ .action-dock .dock-actions{grid-column:1/-1}
+ .action-dock .dock-actions .button{flex:1}
+ .hand-column:has(.action-dock) .turn-prompt,.hand-column:has(.action-dock) .hand-controls [data-action=draw]{display:none}
+}
+@media(min-width:1100px){
+ .party-opponents .opponent{width:21cqw;height:5.5cqw;padding:.6cqw 1cqw .6cqw 5.7cqw}
+ .party-opponents .opponent:nth-child(1){left:34%;top:4%}
+ .party-opponents .opponent:nth-child(2){left:3%;top:45%}
+ .party-opponents .opponent:nth-child(3){right:2%;top:45%;padding:.6cqw 1cqw .6cqw 5.7cqw}
+ .party-opponents .opponent:nth-child(4){left:34%;top:75%}
+ .party-opponents .opponent .avatar,.party-opponents .opponent:nth-child(3) .avatar{width:5.5cqw;height:5.5cqw;left:-.3cqw;top:-.12cqw}
+ .party-opponents .opponent>div{min-width:0}
+ .party-opponents .opponent strong{font-size:1.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .party-opponents .opponent.active-player>div{padding-right:4.5cqw}
+ .party-opponents .opponent.active-player>div>small:first-of-type{position:absolute;right:.8cqw;top:50%;transform:translateY(-50%);margin:0;padding:.35cqw .55cqw}
+ .party-opponents .opponent.active-player>div>small:first-of-type:after{font-size:.75cqw}
+ .seat-card-fan,.party-opponents .opponent:nth-child(3) .seat-card-fan{top:-3.15cqw;left:8cqw;height:3cqw;pointer-events:none}
+ .seat-card-fan i{height:3cqw}
+ .many-seats .party-opponents .opponent,.many-seats .party-opponents .opponent:nth-child(3){width:100%;height:4.5cqw;padding:.4cqw .3cqw .4cqw 2.7cqw}
+ .many-seats .party-opponents .avatar,.many-seats .party-opponents .opponent:nth-child(3) .avatar{width:2.5cqw;height:2.5cqw;left:0;top:.4cqw}
+ .many-seats .party-opponents .opponent strong{font-size:.9cqw}
+ .many-seats .party-opponents .opponent.active-player>div{padding-right:0}
+ .many-seats .party-opponents .opponent.active-player>div>small:first-of-type{position:static;transform:none;padding:.1cqw .4cqw;margin-top:.1cqw}
+ .many-seats .party-opponents .opponent.active-player>div>small:first-of-type:after{font-size:.65cqw}
+ .hand-column:before{top:51.6%;height:12%}
+ .hand-column .turn-panel{top:52.5%;height:10%;width:65%}
+ .hand-controls{top:54.4%;height:6%;width:28%}
+ .hand-controls .button{height:4.2cqw;min-height:48px}
+ .hand-column .hand-wrap{top:65%;height:34%}
+ .hand-column .hand-card{height:15cqw}
+ .hand-column .hand-slot{flex-basis:10.6cqw;width:10.6cqw}
+ .hand-column .hand-slot+.hand-slot{margin-left:min(0px,calc((100% - 10.6cqw * var(--hand-count)) / var(--hand-gaps)))}
+ .hand-column .hand{padding-top:1.6cqw}
+ .hand-column:has(.action-dock):before,.hand-column:has(.action-dock) .turn-panel,.hand-column:has(.action-dock) .hand-controls{display:none}
+ .hand-column .reaction-banner.action-dock{
+  left:2%;right:auto;top:51.6%;bottom:auto;width:96%;height:12%;max-height:none;
+  display:grid;grid-template-columns:12% minmax(0,1fr) 17% 34%;align-items:center;gap:1.3cqw;
+  padding:1cqw 1.2cqw;border:1px solid #bdad92;border-radius:1.3cqw;
+  background:linear-gradient(135deg,#292a38,#121824);box-shadow:0 3px 0 #0008;overflow:visible;
+ }
+ .action-dock .dock-identity{font:700 1.7cqw Georgia,serif;gap:1cqw}
+ .action-dock .dock-identity .avatar{width:4cqw;height:4cqw}
+ .action-dock .dock-message{border-left:1px solid #ac9d8077;padding-left:1.3cqw;min-width:0}
+ .action-dock .dock-message strong{font:700 clamp(16px,1.65cqw,28px)/1.15 Georgia,serif}
+ .action-dock .dock-message p{font-size:clamp(12px,.95cqw,17px);line-height:1.25}
+ .action-dock .dock-clock{border-left:1px solid #ac9d8077;padding-left:1.3cqw}
+ .action-dock .dock-clock>span{font-size:3cqw}
+ .action-dock .dock-actions{min-width:0;gap:1cqw;justify-content:stretch}
+ .action-dock .dock-actions .button{flex:1;min-width:0;height:4.3cqw;min-height:48px;font:700 1.35cqw Georgia,serif;padding:.6cqw;border-radius:1cqw}
+ /* More involved choices retain their card previews and generous action controls. */
+ .hand-column .reaction-banner:not(.action-dock){font-size:clamp(14px,1.15cqw,18px);padding:1.3cqw}
+ .hand-column .reaction-banner:not(.action-dock) .button{min-height:44px;font-size:clamp(14px,1.1cqw,18px)}
+ #activity-content .social-entry{padding:.65cqw 0;gap:.7cqw}
+ #activity-content .social-entry .avatar,#activity-content .social-entry .system-avatar{width:1.8cqw!important;height:1.8cqw!important;min-width:1.8cqw;flex-basis:1.8cqw}
+ #activity-content .social-entry p{font-size:clamp(13px,1.05cqw,17px)}
+}
+@media(min-width:1100px){
+ .many-seats .party-opponents .opponent:nth-child(n){position:relative;left:auto;right:auto;top:auto;transform:none}
+}
