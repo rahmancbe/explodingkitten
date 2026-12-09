@@ -89,18 +89,20 @@ function classicV2(){
   if(state.owed>1&&players[current].alive)next=players[current].id;
   else for(let k=1;k<=n;k++){const q=players[(current+k*dir+n*2)%n];if(q.alive){next=q.id;break;}}
  }
- const point=i=>{const a=Math.PI/2+((i-me+n)%n)*Math.PI*2/n;return [50+36*Math.cos(a),50+35*Math.sin(a)];};
+ const topCount=Math.ceil(n/2),bottomCount=n-topCount;
+ const point=i=>{const seat=(i-me+n)%n;if(seat===0)return [22,85];if(seat<=topCount)return [topCount===1?78:22+(seat-1)*56/(topCount-1),17];return [bottomCount<=1?78:78-(seat-topCount-1)*56/(bottomCount-1),85];};
  const positions=players.map((_,i)=>point(i));
- let paths='';
- players.forEach((p,i)=>{if(!p.alive)return;let j=i;for(let k=1;k<=n;k++){const t=(i+k*dir+n*2)%n;if(players[t].alive){j=t;break;}}if(j===i)return;
- const a=positions[i],b=positions[j],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),pad=Math.min(12,len/3),active=p.id===state.turn&&state.phase==='playing';
- paths+=`<path class="${active?'current-route':''}" d="M ${a[0]+dx/len*pad} ${a[1]+dy/len*pad} Q ${50+((a[0]+b[0])/2-50)*1.6} ${50+((a[1]+b[1])/2-50)*1.6} ${b[0]-dx/len*pad} ${b[1]-dy/len*pad}" marker-end="url(#${active?'turn-active':'turn-arrow'})"/>`;
- });
  board.querySelector('.opponents').remove();board.querySelector('.board-heading').remove();
- board.insertAdjacentHTML('afterbegin',`<div class="turn-direction">${dir===-1?'↶ Counterclockwise':'↻ Clockwise'}</div><svg class="turn-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="turn-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker><marker id="turn-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs>${paths}</svg><div class="classic-seats" aria-label="Players in clockwise seat order">${players.map((p,i)=>`<div class="classic-seat ${p.id===state.turn&&state.phase==='playing'?'is-active':''} ${!p.alive?'is-out':''}" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${avatar(p)}<strong>${esc(p.name)}${p.id===state.me?' · YOU':''}</strong><span>${p.count} cards${!p.alive?' · Out':''}</span>${p.id===state.turn&&state.phase==='playing'?'<small>ACTIVE</small>':''}${p.id===next?`<small class="next-seat">${next===state.turn?'ANOTHER TURN':'NEXT'}</small>`:''}</div>`).join('')}</div>`);
- board.classList.toggle('crowded',n>6);
+ board.insertAdjacentHTML('afterbegin',`<div class="turn-direction">${dir===-1?'↶ Counterclockwise':'↻ Clockwise'}</div><div class="static-turn-arrows" aria-hidden="true"><span class="arrow-top">${dir===-1?'‹':'›'}</span><span class="arrow-right">${dir===-1?'⌃':'⌄'}</span><span class="arrow-bottom">${dir===-1?'›':'‹'}</span><span class="arrow-left">${dir===-1?'⌄':'⌃'}</span></div><div class="classic-seats" aria-label="Players in clockwise seat order">${players.map((p,i)=>`<div class="classic-seat ${p.id===state.turn&&state.phase==='playing'?'is-active':''} ${!p.alive?'is-out':''}" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${avatar(p)}<strong>${esc(p.name)}${p.id===state.me?' · YOU':''}</strong><span>${p.count} cards${!p.alive?' · Out':''}</span>${p.id===state.turn&&state.phase==='playing'?'<small>ACTIVE</small>':''}${p.id===next?`<small class="next-seat">${next===state.turn?'ANOTHER TURN':'NEXT'}</small>`:''}</div>`).join('')}</div>`);
+ board.classList.toggle('crowded',n>4);board.style.setProperty('--seat-columns',topCount);
  app.querySelector('.hand-label').remove();
- hand.style.setProperty('--classic-rows',Math.max(2,Math.ceil(state.hand.length/5)));
+ const rows=Math.max(2,Math.ceil(state.hand.length/8)),perRow=Math.ceil(state.hand.length/rows);
+ hand.style.setProperty('--classic-rows',rows);
+ hand.querySelectorAll('.hand-slot').forEach((slot,i)=>{
+  const row=Math.floor(i/perRow),count=Math.min(perRow,state.hand.length-row*perRow),column=i%perRow;
+  slot.style.setProperty('--row',row);slot.style.setProperty('--spread',count<=1?0:column/(count-1));
+  slot.style.setProperty('--stack',column+1);
+ });
  hand.querySelectorAll('.inspect-link').forEach(b=>{b.textContent='⌕';b.title=b.getAttribute('aria-label');});
  const reaction=app.querySelector('.hand-column>.reaction-banner');
  if(reaction){
