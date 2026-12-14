@@ -45,3 +45,53 @@ test('host end-game requires confirmation, cancels pending actions and starts a 
  assert.equal(tick(r,now+TURN_MS*10),false);assert.throws(()=>act(r,guest.id,{type:'give',cardId:'old'},now),/not an active/);assert.throws(()=>act(r,host.id,{type:'start'},now),/Everyone/);
  r.players.forEach(p=>p.ready=true);act(r,host.id,{type:'start'},now);assert.equal(r.phase,'playing');assert.equal(r.round,2);assert.ok(r.players.every(p=>p.hand.length===8));assert.ok(r.players.every(p=>p.hand.every(c=>!oldCards.includes(c.id))));
 });
+test('only the host can pick the opener; seating changes on every multiplayer start',()=>{
+ const r=game(4),host=r.host;
+ for(let index=0;index<12;index++){
+  act(r,host,{type:'end-game',confirmed:true},now);
+  r.players.forEach(p=>p.ready=true);
+  const before=r.players.map(p=>p.id),other=before.find(x=>x!==host);
+  assert.throws(()=>act(r,other,{type:'start',firstPlayer:other},now));
+  assert.throws(()=>act(r,host,{type:'start',firstPlayer:'absent'},now));
+  const firstPlayer=index%2?other:'random';
+  act(r,host,{type:'start',firstPlayer},now);
+  const after=r.players.map(p=>p.id);
+  assert.equal(r.host,host);assert.equal(r.turn,after[0]);
+  if(index%2)assert.equal(r.turn,other);
+  assert.deepEqual(new Set(before),new Set(after));
+  assert.ok(!before.every((id,i)=>id===after[(i+after.indexOf(before[0]))%4]));
+ }
+});
+
+test('a second tap by the same player cannot restore a canceled Rainbow-Ralphing Cat steal',()=>{
+ for(const byTimeout of [true,false]){
+  const r=game(4),[a,b,c,d]=r.players;
+  a.hand=[newCard('rainbow'),newCard('rainbow')];
+  b.hand=[newCard('nope'),newCard('nope'),newCard('skip')];
+  const kept=b.hand.slice(1);
+  act(r,a.id,{type:'play',cards:a.hand.map(card=>card.id),target:b.id},now);
+  act(r,b.id,{type:'nope'},now);
+  act(r,c.id,{type:'pass'},now);
+  const before=structuredClone(r);
+  assert.throws(()=>act(r,b.id,{type:'nope'},now+1),/own Nope/);
+  before.players[1].seen=now+1; // A request updates presence even when rejected.
+  assert.deepEqual(r,before);
+  assert.equal(view(r,b.id,now).pending.lastNopeBy,b.id);
+  if(byTimeout)resolve(r);
+  else for(const p of [a,d])act(r,p.id,{type:'pass'},now+2);
+  assert.equal(r.pending,null);
+  assert.deepEqual(b.hand,kept);
+  assert.equal(a.hand.length,0);
+  assert.ok(!r.log.some(e=>e.text.includes('stole a random card')));
+ }
+});
+test('the original defender can Nope again after another player counters',()=>{
+ const r=game(),[a,b]=r.players;
+ a.hand=[newCard('nope')];b.hand=[newCard('nope'),newCard('nope')];
+ play(r,a,'attack');
+ for(const player of [b,a,b])act(r,player.id,{type:'nope'},now);
+ assert.equal(r.pending.nopes,3);
+ resolve(r);
+ assert.equal(r.turn,a.id);
+ assert.equal(r.owed,1);
+});

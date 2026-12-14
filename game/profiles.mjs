@@ -7,15 +7,15 @@ const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).joi
 export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));
 const random=()=>crypto.randomUUID().replaceAll('-','');
 export function suggestedUsername(name){const slug=name.normalize('NFKD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase().slice(0,16);return slug.length>=3?slug:(slug?slug+'cat':'player');}
-const publicProfile=p=>({id:p.id,username:p.username,name:p.name,avatarId:p.avatar_id??p.avatarId});
+const publicProfile=p=>({id:p.id,username:p.username,name:p.name,avatarId:p.avatar_id??p.avatarId,photoKey:p.photo_key??null});
 // Idempotent backfill: shuffle existing profiles once, then preserve their assignments.
 export async function ensureAvatars(db){if(!await db.prepare('SELECT id FROM player_accounts WHERE avatar_id IS NULL LIMIT 1').first())return;await db.prepare(`WITH shuffled AS (SELECT id,(ROW_NUMBER() OVER (ORDER BY random())-1)%20 AS avatar FROM player_accounts WHERE avatar_id IS NULL) UPDATE player_accounts SET avatar_id=(SELECT avatar FROM shuffled WHERE shuffled.id=player_accounts.id) WHERE avatar_id IS NULL`).run();}
-export async function roomAvatars(db,r){const ids=r.players.filter(p=>p.accountId).map(p=>p.accountId);if(!ids.length)return;const rows=await db.prepare('SELECT id,avatar_id FROM player_accounts WHERE id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();for(const p of r.players){const a=rows.results.find(a=>a.id===p.accountId);if(a)p.avatarId=a.avatar_id;}}
+export async function roomAvatars(db,r){const ids=r.players.filter(p=>p.accountId).map(p=>p.accountId);if(!ids.length)return;const rows=await db.prepare('SELECT id,avatar_id,photo_key FROM player_accounts WHERE id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();for(const p of r.players){const a=rows.results.find(a=>a.id===p.accountId);if(a){p.avatarId=a.avatar_id;Object.defineProperty(p,'photoKey',{value:a.photo_key,configurable:true,enumerable:false});}}}
 function cookieValue(request){const value=request.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:null;}
 function sessionCookie(request,token,remember=true){return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict${new URL(request.url).protocol==='https:'?'; Secure':''}${token?(remember?`; Max-Age=${TTL/1000}`:''):'; Max-Age=0'}`;}
 export async function getProfile(request,db,now=Date.now()){
  await ensureAvatars(db);const token=cookieValue(request);if(!token)return null;
- const account=await db.prepare('SELECT a.id,a.username,a.name,a.avatar_id FROM player_accounts a JOIN player_sessions s ON s.account_id=a.id WHERE s.token_hash=? AND s.expires>?').bind(await digest(token),now).first();return account?publicProfile(account):null;
+ const account=await db.prepare('SELECT a.id,a.username,a.name,a.avatar_id,a.photo_key FROM player_accounts a JOIN player_sessions s ON s.account_id=a.id WHERE s.token_hash=? AND s.expires>?').bind(await digest(token),now).first();return account?publicProfile(account):null;
 }
 async function pinHash(pin,salt){const key=await crypto.subtle.importKey('raw',encoder.encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256));}
 function equal(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
@@ -23,12 +23,68 @@ async function limit(db,key,max,window,now){const r=await db.prepare('INSERT INT
 async function session(request,db,account,remember,now){const token=random()+random();await db.prepare('INSERT INTO player_sessions(token_hash,account_id,expires) VALUES (?,?,?)').bind(await digest(token),account.id,now+(remember?TTL:86400000)).run();return json({profile:publicProfile(account)},200,sessionCookie(request,token,remember));}
 export async function handleProfile(request,env){try{
  const db=env.DB.withSession?env.DB.withSession('first-primary'):env.DB,now=Date.now();
- if(request.method==='GET')return json({profile:await getProfile(request,db,now)});
+ if(request.method==='GET'){
+  const me=await getProfile(request,db,now),params=new URL(request.url).searchParams;
+  if(params.has('photo')){
+   if(!me)fail('Sign in first.',401);
+   const key=params.get('photo');
+   if(!/^[a-f0-9]{32}$/.test(key))fail('Invalid photo.',400);
+   const row=await db.prepare('SELECT photo FROM player_accounts WHERE photo_key=?').bind(key).first();
+   if(!row?.photo)fail('Photo unavailable.',404);
+   return new Response(Uint8Array.from(atob(row.photo),c=>c.charCodeAt(0)),{headers:{'content-type':'image/jpeg','cache-control':'private, max-age=300','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin'}});
+  }
+  if(params.has('history')){
+   if(!me)fail('Sign in first.',401);
+   const record=await db.prepare('SELECT count(*) games,coalesce(sum(won),0) wins,coalesce(sum(points),0) points FROM game_results WHERE account_id=?').bind(me.id).first();
+   const games=await db.prepare('SELECT mode,recipe,round,won,points,player_count,finished FROM game_results WHERE account_id=? ORDER BY finished DESC LIMIT 50').bind(me.id).all();
+   return json({record,games:games.results});
+  }
+  return json({profile:me});
+ }
  if(request.method!=='POST')fail('Method not allowed.',405);
  const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin||request.headers.get('sec-fetch-site')==='cross-site')fail('Cross-site requests are not allowed.',403);
  if(!request.headers.get('content-type')?.includes('application/json'))fail('Send JSON.',415);
- const raw=await request.text();if(raw.length>2048)fail('Request is too large.',413);let a;try{a=JSON.parse(raw);}catch{fail('Invalid JSON.');}if(!a||typeof a!=='object'||Array.isArray(a))fail('Invalid request.');
+ const raw=await request.text();if(raw.length>66000)fail('Request is too large.',413);let a;try{a=JSON.parse(raw);}catch{fail('Invalid JSON.');}if(!a||typeof a!=='object'||Array.isArray(a))fail('Invalid request.');
  if(a.type==='logout'){const token=cookieValue(request);if(token)await db.prepare('DELETE FROM player_sessions WHERE token_hash=?').bind(await digest(token)).run();return json({profile:null},200,sessionCookie(request,''));}
+ if(a.type==='portrait'||a.type==='pin'){
+  const me=await getProfile(request,db,now);if(!me)fail('Sign in first.',401);
+  if(a.type==='pin'){
+   if(![a.pin,a.next].every(p=>typeof p==='string'&&/^\d{4}$/.test(p)))fail('Enter four digits for each PIN.');
+   if(a.pin===a.next)fail('Choose a different PIN.');
+   await limit(db,'login:'+await digest(me.username),5,900000,now);
+   const row=await db.prepare('SELECT pin_hash,salt FROM player_accounts WHERE id=?').bind(me.id).first();
+   if(!equal(await pinHash(a.pin,row.salt),row.pin_hash))fail('Current PIN is incorrect.');
+   const salt=random(),hash=await pinHash(a.next,salt);
+   const [result]=await db.batch([
+    db.prepare('UPDATE player_accounts SET pin_hash=?,salt=? WHERE id=? AND pin_hash=?').bind(hash,salt,me.id,row.pin_hash),
+    db.prepare('DELETE FROM player_sessions WHERE account_id=? AND token_hash<>? AND EXISTS(SELECT 1 FROM player_accounts WHERE id=? AND salt=?)').bind(me.id,await digest(cookieValue(request)),me.id,salt)
+   ]);
+   if(!result.meta.changes)fail('PIN has changed. Sign in again.',409);
+  }else{
+   await limit(db,'portrait:'+me.id,30,3600000,now);
+   const photo=a.photo??null;
+   if(!Number.isInteger(a.avatarId)||a.avatarId<0||a.avatarId>=20)fail('Select an avatar.');
+   if(photo!==null){
+    if(typeof photo!=='string'||photo.length>65000||!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo)||photo.length%4)fail('Choose a smaller photo.');
+    const bytes=atob(photo);
+    // Canvas exports a 192px baseline JPEG. Reject oversized frames and metadata.
+    let pos=2,frame=false;
+    while(pos+4<bytes.length&&bytes.charCodeAt(pos)===255){
+     const tag=bytes.charCodeAt(pos+1),size=bytes.charCodeAt(pos+2)*256+bytes.charCodeAt(pos+3);
+     if(size<2||pos+size+2>bytes.length)break;
+     if(tag===218){if(frame&&bytes.endsWith('\xff\xd9'))break;fail('Invalid photo.');}
+     if(tag===192){
+      if(frame||bytes.slice(pos+5,pos+9)!=='\x00\xc0\x00\xc0')fail('Invalid photo dimensions.');
+      frame=true;
+     }else if(![224,219,196,221,226].includes(tag))fail('Invalid photo format.');
+     pos+=size+2;
+    }
+    if(!frame||bytes.charCodeAt(pos+1)!==218||!bytes.endsWith('\xff\xd9'))fail('Invalid photo.');
+   }
+   await db.prepare('UPDATE player_accounts SET avatar_id=?,photo=?,photo_key=? WHERE id=?').bind(a.avatarId,photo,photo?random():null,me.id).run();
+  }
+  return json({profile:await getProfile(request,db,now)});
+ }
  if(!['signup','login'].includes(a.type))fail('Choose sign up or sign in.');
  if(typeof a.pin!=='string'||!/^\d{4}$/.test(a.pin))fail('Enter a four-digit numeric PIN.');
  const ip=await digest(request.headers.get('cf-connecting-ip')||'local');
@@ -42,17 +98,15 @@ export async function handleProfile(request,env){try{
   await limit(db,`signup:${ip}`,10,3600000,now);
   const suggested=suggestedUsername(name),requested=typeof a.username==='string'?a.username.trim().toLowerCase():suggested;
   if(!/^[a-z0-9][a-z0-9_]{2,19}$/.test(requested))fail('Username must be 3–20 letters, numbers or underscores, starting with a letter or number.');
-  const automatic=!a.username||(a.usernameAuto===true&&requested===suggested);
+  if(await db.prepare('SELECT id FROM player_accounts WHERE username=? OR lower(trim(name))=lower(?)').bind(requested,name).first())fail('Name or username already taken. Sign in to your existing profile or choose a distinct name.',409);
   const id=crypto.randomUUID(),salt=random(),hash=await pinHash(a.pin,salt);
   const chosen=await db.prepare(`WITH RECURSIVE pool(n) AS (SELECT 0 UNION ALL SELECT n+1 FROM pool WHERE n<19) SELECT n FROM pool LEFT JOIN player_accounts a ON a.avatar_id=n GROUP BY n ORDER BY COUNT(a.id),random() LIMIT 1`).first();
-  for(let suffix=1;suffix<=1000;suffix++){
-   const username=suffix===1?requested:`${requested.slice(0,16)}${suffix}`;
-   await db.prepare('INSERT OR IGNORE INTO player_accounts(id,username,name,pin_hash,salt,signup_key,created,avatar_id) VALUES (?,?,?,?,?,?,?,?)').bind(id,username,name,hash,salt,signupKey,now,chosen.n).run();
-   const saved=await db.prepare('SELECT * FROM player_accounts WHERE signup_key=?').bind(signupKey).first();
-   if(saved){if(!equal(await pinHash(a.pin,saved.salt),saved.pin_hash))fail('That signup request has already been used.',409);return session(request,db,saved,a.remember!==false,now);}
-   if(!automatic)fail('That username is already taken. Choose another username.',409);
-  }
-  fail('Please choose a different username.',409);
+  const portrait=Number.isInteger(a.avatarId)&&a.avatarId>=0&&a.avatarId<20?a.avatarId:chosen.n;
+  await db.prepare('INSERT OR IGNORE INTO player_accounts(id,username,name,pin_hash,salt,signup_key,created,avatar_id) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM player_accounts WHERE lower(trim(name))=lower(?))').bind(id,requested,name,hash,salt,signupKey,now,portrait,name).run();
+  const saved=await db.prepare('SELECT * FROM player_accounts WHERE signup_key=?').bind(signupKey).first();
+  if(!saved)fail('Name or username already taken. Sign in instead.',409);
+  if(!equal(await pinHash(a.pin,saved.salt),saved.pin_hash))fail('That signup request has already been used.',409);
+  return session(request,db,saved,a.remember!==false,now);
  }
  const username=typeof a.username==='string'?a.username.trim().toLowerCase():'';if(!/^[a-z0-9][a-z0-9_-]{2,30}$/.test(username))fail('Enter your username and four-digit PIN.',401);
  // Account-wide rate limit prevents guessing from multiple IP addresses.
@@ -72,6 +126,6 @@ export async function handleLeaderboard(request,env){try{
  if(request.method!=='GET')fail('Method not allowed.',405);const db=env.DB.withSession?env.DB.withSession('first-primary'):env.DB;
  const me=await getProfile(request,db);if(!me)fail('Sign in to view the club leaderboard.',401);
  const mode=new URL(request.url).searchParams.get('mode')||'all';if(!['all','classic','party','zombie','recipes'].includes(mode))fail('Choose a valid game mode.');
- const rows=await db.prepare(`SELECT a.id,a.name,a.username,COUNT(*) AS games,SUM(g.won) AS wins,SUM(g.points) AS points FROM game_results g JOIN player_accounts a ON a.id=g.account_id ${mode==='all'?'':'WHERE g.mode=?'} GROUP BY a.id ORDER BY wins DESC,points DESC,games ASC,a.username LIMIT 100`).bind(...(mode==='all'?[]:[mode])).all();
+ const rows=await db.prepare(`SELECT a.id,a.name,a.username,a.avatar_id AS avatarId,a.photo_key AS photoKey,COUNT(*) AS games,SUM(g.won) AS wins,SUM(g.points) AS points FROM game_results g JOIN player_accounts a ON a.id=g.account_id ${mode==='all'?'':'WHERE g.mode=?'} GROUP BY a.id ORDER BY wins DESC,points DESC,games ASC,a.username LIMIT 100`).bind(...(mode==='all'?[]:[mode])).all();
  return json({mode,players:rows.results.map(p=>({...p,me:p.id===me.id,winRate:Math.round(p.wins/p.games*100)}))});
  }catch(e){if(e instanceof GameError)return json({error:e.message},e.status);console.error('Leaderboard API error',e.message);return json({error:'Could not load the leaderboard.'},500);}}

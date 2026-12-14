@@ -1,22 +1,54 @@
-# Social Tabletop preview
+# Exploding Kitten Club · V2
 
-Experimental standalone copy of Version 1 (66e448795b0ebeaab7e75fcb79163fa3a3b238ae). Do not deploy this checkout to the Version 1 project or merge its hosting identity into main.
+A browser card table for private games with friends. Classic V2 and Social Tabletop share the same rules. Players choose rebuilt original or illustrated artwork independently of the table layout. Supported modes are Classic, Party Pack, Zombie Kittens and Recipes for Disaster.
 
-Preview project: appgprj_6b182404fa548191871508d75314b8f3
-Version 1 remains appgprj_6b0dd119dc4c81918dee3a52fad67281.
+[Live V2](https://exploding-kitten-2.developer516928.chatgpt.site) · [V2 branch](https://github.com/rahmancbe/explodingkitten/tree/main-v2)
 
-The preview uses its own D1 database, profiles, rooms and scores. Try with bots runs the same rules engine entirely in browser session storage, without signup or writes to any multiplayer database. Practice reloads resume in the same tab; exit clears it. Bots are deliberately simple (draw and occasionally Skip/Attack/Shuffle), not strategic opponents.
+## Codex Cloud setup
 
-Appearance settings are local to each browser. Original uses all existing scans. Illustrated replaces eight core card types (Defuse, Nope, Skip, Attack, Shuffle, Favor, Tacocat, Cattermelon); other cards retain original art. Full card rules remain available through card-name inspection. Hover/selection transitions and a slow active-player glow can be disabled; reduced-motion preferences always override animation.
+Choose **rahmancbe/explodingkitten** and **main-v2**. Select the branch explicitly when starting tasks. The GitHub default branch main is the original V1 project. If the environment opens a parent folder, change into the repository before running commands. Check the revision with `git log -1 --oneline`.
 
-The left panel holds activity, the right holds chat. The hand is horizontal below the tabletop, with sideways scrolling for larger hands. Compact seats accommodate up to ten players. Mobile stacks the board, hand, chat and log.
+Use Node 24 with npm and allow access to the npm registry during setup. No production credentials are needed. Run this from a clean checkout.
 
-Generated illustration atlas: public/illustrated-atlas.png, made with the built-in image generation tool. Prompt: exact 4-column by 2-row ivory-background atlas, hand-drawn expressive cats: defusing a bomb, holding a stop sign, skateboarding, leaping to attack; juggling cards, offering a gift, nestled in a taco, holding watermelon. No text; card titles are rendered as HTML.
+```sh
+npm run cloud:setup
+npm run check
+npm start
+```
 
-Build: Node 24, npm run build. Tests: node --test tests/*.test.mjs. Practice copies in public/practice must be kept in sync with the game engine if future rules change. Original card sources and rules remain in the public JSON catalogs.
+The setup installs dev and optional dependencies from package-lock.json. It initializes a local-only SQLite database through Wrangler at .wrangler/state. Run setup again after lockfile changes. For schema changes alone run `npm run db:local`. The local config uses the same placeholder DB identifier as vite.config.ts. Keep the database local.
 
-## Reference composition update
-Desktop gameplay now fits a fixed 1672:941 stage into the viewport with uniform scaling. Table bounds are 12% left, 11% top, 66% width, 45.2% height; chat is to its right, the action bar below it, and the hand below that. The activity log is the sole added left-side panel. Extra controls are available through the table menu. The user-provided reference image is used as a CSS sprite for its logo and cat portraits; original and illustrated card themes remain selectable.
+The checks run `npm test` and `npm run build`. Tests use Node's built-in runner and SQLite. For a faster rules check run `node --test tests/game.test.mjs`. To run a hot-reloading preview use `npm run dev` on port 5173. The built preview uses Wrangler on port 8787 by default. For a Cloud preview on port 3000 run `npm start -- --ip 0.0.0.0 --port 3000` in the isolated environment after building.
 
-### Approved tinted card theme
-The illustrated theme covers all 45 distinct card types across the four modes. The six approved review sheets are preserved in `public/assets/tinted/`; `public/tinted-cards.json` maps each type to its exact sheet region. Cards display the approved artwork directly in hands, piles, inspection dialogs, choice panels, and the catalog. Original artwork remains a selectable local preference. Brief printed descriptions are summaries; the inspection dialog retains the full rules. The coverage test checks every mode against the artwork manifest. Version 1 remains separate.
+## Project map
+
+| Path | Responsibility |
+| --- | --- |
+| app/game.tsx, public/app.js | App shell, lobby, profile, cards, table rendering, input, room polling and local settings |
+| public/club.css | Account screens, lobby and compact phone overrides |
+| public/classic-layout.css, public/classic-v2.css | Shared Classic foundation and V2 layout |
+| public/tabletop.css, public/tabletop-ui.mjs | Social layout, chat and unread state |
+| public/classic-motion.mjs | Cosmetic action animations driven by game events |
+| app/api/, game/api.mjs | Worker endpoints, room persistence, request receipts, revisions and retries |
+| game/engine.mjs | Authoritative actions, timers, private views, reactions, elimination and wins |
+| game/modes.mjs, game/recipes.mjs | Deck definitions and recipe-specific setup |
+| public/practice/ | Browser copies of rules plus the local bot adapter |
+| game/profiles.mjs | Profile sessions, PIN changes, portraits, history and leaderboard |
+| db/schema.ts, drizzle/ | D1 schema and ordered SQL migrations |
+| scripts/, vite.config.ts, worker/ | Framework setup, Vinext build and Cloudflare Worker integration |
+
+Artwork uses public/rebuilt-cards.json and public/tinted-cards.json with their matching sheets. Catalogs supply full rule text. Preserve both sets and update the coverage tests when adding a card type.
+
+## Test a change
+
+1. Open practice from the sign-in screen. Confirm bot turns, reload recovery and exit. Practice uses session storage and never awards leaderboard points.
+2. Use two separate browser profiles with synthetic accounts to create and join a local room. Check readiness, host-selected or random first turn, rematch seating and invitations.
+3. Check that the same player cannot counter their own Nope twice in succession. Another player can restore the action. Check explicit passes, timeouts, stacked attacks and private choices.
+4. On Classic V2 check 390 × 844 and 320 × 568 portrait screens, landscape and a 1440 × 900 desktop. Verify 8, 10 and larger hands stay visible, turn arrows and active seat are clear, chat dismisses and the timer bar stays in place. Check Social Tabletop separately.
+5. Check sign-in, PIN boxes, avatar changes and photo cropping with synthetic accounts. Verify only completed ranked multiplayer games affect scores.
+
+## Release handover
+
+The starting point for Cloud development is the published V2 source from Sites version 32. The local dependency symlink was dropped in favor of a clean npm install. V1 is separate. GitHub holds development source and the live site still runs on ChatGPT Sites with its own source repository and D1 database.
+
+Review V2 changes against main-v2 and run checks before merging. A GitHub push does not publish the site. For an approved release, open the current V2 Sites checkout, compare against the last shared source, reconcile any newer live changes, and apply the reviewed changes there. Verify the V2 project identity in .openai/hosting.json, test in isolation, and publish through the Sites workflow. Keep the live audience and bindings intact. Record the published version and corresponding GitHub revision. Never point development at production DB credentials.
