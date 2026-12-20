@@ -1,4 +1,4 @@
-// Classic V2 only: disposable, non-interactive overlays. No game state or timers are changed.
+// Classic V2 effects and shared private hand feedback: disposable, non-interactive overlays. No game state or timers are changed.
 export function createVisualTracker(){
  let room=null,round=null,seen=new Set();
  return {update(state,enabled){
@@ -8,7 +8,7 @@ export function createVisualTracker(){
   return enabled&&!initial&&['playing','finished'].includes(state.phase)?fresh.slice(-6):[];
  }};
 }
-export function createClassicMotion({enabled,cardHTML}){
+export function createClassicMotion({enabled,cardHTML,motionEnabled,cardName}){
  const tracker=createVisualTracker(),animations=new Set(),timers=new Set();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let layer=null,dead=false;
  const allowed=()=>!dead&&enabled()&&!reduced.matches;
@@ -46,7 +46,53 @@ export function createClassicMotion({enabled,cardHTML}){
    case 'explode':ring(actor,'#ce7b70');badge('OUT',actor,'#da9c92');if(actor)for(let i=0;i<5;i++){const r={x:actor.x+actor.w/2-9,y:actor.y,w:18,h:18},el=node('<span class="classic-motion-smoke"></span>',r);animate(el,[{transform:'translate(0,0) scale(.5)',opacity:.4},{transform:`translate(${(i-2)*11}px,${-24-i*4}px) scale(1.8)`,opacity:0}],750);}break;
   }
  }
- function accept(state,before){const events=tracker.update(state,allowed());events.forEach((e,i)=>later(()=>effect(e,before,state),i*140));}
- function hidden(){if(document.hidden)clear();}reduced.addEventListener('change',check);document.addEventListener('visibilitychange',hidden);window.addEventListener('resize',clear);window.addEventListener('hashchange',clear);
- return {capture,accept,check,destroy(){dead=true;clear();reduced.removeEventListener('change',check);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('resize',clear);window.removeEventListener('hashchange',clear);}};
+ const theftTracker=createVisualTracker();
+ let feedback=null,expiry,context;
+ function dismiss(){clearTimeout(expiry);feedback?.remove();feedback=null;}
+ function stolenCards(state,before){
+  const key=JSON.stringify([state.code,state.round,state.me]);
+  const visible=!dead&&!document.hidden&&location.hash==='#table'&&state.phase==='playing';
+  if(!visible||context!==key)dismiss();
+  const losses=theftTracker.update({...state,visuals:state.steals},visible&&context===key);
+  context=key;
+  const messages=[];
+  for(const loss of losses){
+   const card=before.cards.find(c=>c.id===loss.cardId);
+   if(!card||loss.owner!==before.me)continue;
+   if(!messages.length){
+    dismiss();
+    feedback=document.createElement('div');
+    feedback.className='steal-feedback';
+    feedback.setAttribute('role','status');
+    document.body.append(feedback);
+   }
+   const who=state.players.find(p=>p.id===loss.taker)?.name||'Someone';
+   messages.push(who+' took '+cardName(card.type));
+   const box=before.hand[card.id];
+   if(!box||reduced.matches||!motionEnabled())continue;
+   const ghost=document.createElement('div');
+   ghost.className='stolen-card-ghost';
+   ghost.setAttribute('aria-hidden','true');
+   ghost.innerHTML=cardHTML(card);
+   Object.assign(ghost.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
+   feedback.append(ghost);
+   ghost.animate([
+    {transform:'translateY(0)',opacity:1},
+    {transform:'translateY(-10px)',opacity:1,offset:.2},
+    {transform:'translateY(-12px)',opacity:1,offset:.55},
+    {transform:'translateY(-22px)',opacity:0}
+   ],{duration:1450,easing:'ease-out',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+  }
+  if(messages.length){
+   const notice=document.createElement('div');
+   notice.className='stolen-card-notice';
+   notice.textContent=messages.join(' · ');
+   feedback.append(notice);
+   expiry=setTimeout(dismiss,3200);
+  }
+ }
+ function accept(state,before){stolenCards(state,before);const events=tracker.update(state,allowed());events.forEach((e,i)=>later(()=>effect(e,before,state),i*140));}
+ function reset(){dismiss();clear();}
+ function hidden(){if(document.hidden)reset();}reduced.addEventListener('change',check);document.addEventListener('visibilitychange',hidden);window.addEventListener('resize',clear);window.addEventListener('hashchange',reset);
+ return {capture,accept,check,destroy(){dead=true;reset();reduced.removeEventListener('change',check);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('resize',clear);window.removeEventListener('hashchange',reset);}};
 }

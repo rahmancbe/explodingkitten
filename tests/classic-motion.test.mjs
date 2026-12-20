@@ -29,3 +29,26 @@ test('tracker skips old events, duplicate polls, reconnects, room/round changes 
  s.round++;assert.deepEqual(tracker.update(s,true),[]);s.code='B';assert.deepEqual(tracker.update(s,true),[]);
  const fresh=createVisualTracker();assert.deepEqual(fresh.update(s,true),[]);
 });
+
+test('a resolved pair identifies the exact lost card privately, once, and expires',()=>{
+ for(const cancel of [false,true]){
+  const r=game(),a=r.players[0],b=r.players[1],c=r.players[2];
+  const pair=[newCard('taco'),newCard('taco')],nope=newCard('nope');
+  a.hand.push(...pair);b.hand.push(nope);
+  const prior=[...b.hand],end=now+REACTION_MS+1;
+  act(r,a.id,{type:'play',cards:pair.map(x=>x.id),target:b.id},now);
+  assert.deepEqual(view(r,b.id,now).steals,[]);
+  if(cancel)act(r,b.id,{type:'nope'},now);
+  resolve(r);
+  const losses=view(r,b.id,end).steals;
+  assert.deepEqual(view(r,a.id,end).steals,[]);
+  assert.deepEqual(view(r,c.id,end).steals,[]);
+  if(cancel){assert.deepEqual(losses,[]);continue;}
+  const lost=prior.find(x=>!b.hand.some(y=>y.id===x.id));
+  assert.equal(losses.length,1);
+  assert.equal(losses[0].cardId,lost.id);
+  assert.equal(losses[0].taker,a.id);
+  assert.ok(!JSON.stringify(view(r,c.id,end)).includes(lost.id));
+  assert.deepEqual(view(r,b.id,end+7000).steals,[]);
+ }
+});

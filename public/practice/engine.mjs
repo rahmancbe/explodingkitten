@@ -53,7 +53,7 @@ function start(r,now,first){const n=r.players.length,m=modeOf(r),limit=limits(r)
  const deck=shuffle(Object.entries(counts).filter(([t])=>!['exploding','imploding'].includes(t)).flatMap(([t,count])=>Array.from({length:count-(t===guarantee?n:0)},()=>newCard(t))));
  for(const p of r.players){p.alive=true;p.hand=guarantee?[newCard(guarantee)]:[];delete p.future;delete p.grave;delete p.barking;delete p.knowledge;p.hand.push(...deck.splice(0,handSize-p.hand.length));}
  deck.push(...Array.from({length:counts.exploding||0},()=>newCard('exploding')),...Array.from({length:counts.imploding||0},()=>newCard('imploding')));
- r.mode=m;r.edition=m;r.direction=1;r.stack=[];r.takeThat={};r.revealed=null;r.removed=[];r.deck=shuffle(deck);r.discard=[];r.phase='playing';r.pending=null;r.turn=r.players[0].id;r.owed=1;r.attacked=false;r.turnNumber=1;r.deadline=now+TURN_MS;r.round++;r.winner=null;r.visuals=[];
+ r.mode=m;r.edition=m;r.direction=1;r.stack=[];r.takeThat={};r.revealed=null;r.removed=[];r.deck=shuffle(deck);r.discard=[];r.phase='playing';r.pending=null;r.turn=r.players[0].id;r.owed=1;r.attacked=false;r.turnNumber=1;r.deadline=now+TURN_MS;r.round++;r.winner=null;r.visuals=[];r.steals=[];
  r.setup={players:n,group:m==='party'?(n<=3?'paw':n<=7?'no-paw':'all'):m==='zombie'?(n===2?'paw':n===3?'no-paw':'all'):m,total:Object.values(counts).reduce((a,b)=>a+b,0),handSize,counts};
  log(r,`${MODES[m].name}${m==='recipes'?` · ${recipeOf(r).name}`:''} dealt. ${r.players[0].name} goes first.`,now);
 }
@@ -78,7 +78,14 @@ function receive(r,p,card,now,after){if(card.type==='imploding'){if(card.faceUp)
 function deliverDraw(r,p,card,now){const thief=player(r,r.takeThat?.[p.id]);if(thief?.alive){delete r.takeThat[p.id];p.knowledge={id:crypto.randomUUID(),text:`You drew ${NAMES[card.type]} and passed it to ${thief.name}.`,at:now};log(r,`${thief.name} took ${p.name}’s drawn card.`,now);receive(r,thief,card,now,{kind:'end',player:p.id});}else receive(r,p,card,now,{kind:'end',player:p.id});}
 function draw(r,p,now,fromBottom=false){requireThat(r.deck.length>0,'The draw pile is empty.');clearFutures(r);const card=fromBottom?r.deck.pop():r.deck.shift();log(r,`${p.name} drew a card${fromBottom?' from the bottom':''}.`,now);visual(r,'draw',p.id,now);deliverDraw(r,p,card,now);}
 
-function transferred(r,from,to,card,now){visual(r,'transfer',from.id,now,{target:to.id});from.hand=from.hand.filter(c=>c.id!==card.id);delete card.marked;if(card.type==='exploding'){explosion(r,to,card,now,{kind:'held',player:from.id});}else{to.hand.push(card);checkHeld(r,to,now,{kind:'held',player:from.id});}}
+function transferred(r,from,to,card,now,stolen=false){
+ visual(r,'transfer',from.id,now,{target:to.id});
+ // Keep the card reference out of public motion events. Only its former owner needs it.
+ if(stolen){
+  const {id,at}=r.visuals.at(-1);
+  r.steals=[...(r.steals||[]),{id,at,owner:from.id,taker:to.id,cardId:card.id}].slice(-12);
+ }
+ from.hand=from.hand.filter(c=>c.id!==card.id);delete card.marked;if(card.type==='exploding'){explosion(r,to,card,now,{kind:'held',player:from.id});}else{to.hand.push(card);checkHeld(r,to,now,{kind:'held',player:from.id});}}
 function give(r,target,actor,cardId,now){const c=target.hand.find(c=>c.id===cardId);requireThat(c,'Choose a card from your hand.');log(r,`${target.name} gave ${actor.name} a card.`,now);transferred(r,target,actor,c,now);}
 function selectMany(r,actor,targets,destination,now){const queue=targets.filter(p=>p.hand.length).map(p=>p.id);if(!queue.length){if(destination==='deck')shuffle(r.deck);finish(r,now);return;}r.pending={kind:'contribute',actor:actor.id,target:queue[0],queue:queue.slice(1),destination,cards:[],expires:now+CHOICE_MS};}
 function attack(r,amount,target,now,personal=false){clearFutures(r);r.owed=(r.attacked?r.owed:0)+amount;r.attacked=true;if(!personal){r.turn=target||nextPlayer(r).id;r.turnNumber++;}r.deadline=now+TURN_MS;}
@@ -100,8 +107,8 @@ function resolve(r,now){const a=r.pending;if(!a||a.kind!=='reaction')return;r.pe
  case 'swap':if(r.deck.length>1)[r.deck[0],r.deck[r.deck.length-1]]=[r.deck.at(-1),r.deck[0]];clearFutures(r);break;
  case 'catomic':{const kittens=r.deck.filter(c=>c.type==='exploding');r.deck=[...kittens,...shuffle(r.deck.filter(c=>c.type!=='exploding'))];endTurn(r,now);break;}
  case 'favor':if(target?.alive&&target.hand.length){r.pending={kind:'favor',actor:p.id,target:target.id,expires:now+CHOICE_MS};return;}break;
- case 'pair':if(target?.alive&&target.hand.length){if(recipeFlags(r).pairPeek){r.pending={kind:'steal',actor:p.id,target:target.id,expires:now+CHOICE_MS};return;}const c=target.hand[randomInt(target.hand.length)];log(r,`${p.name} stole a random card from ${target.name}.`,now);transferred(r,target,p,c,now);return;}break;
- case 'triple':{const c=target?.hand.find(c=>c.type===a.named);if(c){log(r,`${p.name} took ${NAMES[a.named]} from ${target.name}.`,now);transferred(r,target,p,c,now);return;}log(r,`${target.name} did not have ${NAMES[a.named]}.`,now);break;}
+ case 'pair':if(target?.alive&&target.hand.length){if(recipeFlags(r).pairPeek){r.pending={kind:'steal',actor:p.id,target:target.id,expires:now+CHOICE_MS};return;}const c=target.hand[randomInt(target.hand.length)];log(r,`${p.name} stole a random card from ${target.name}.`,now);transferred(r,target,p,c,now,true);return;}break;
+ case 'triple':{const c=target?.hand.find(c=>c.type===a.named);if(c){log(r,`${p.name} took ${NAMES[a.named]} from ${target.name}.`,now);transferred(r,target,p,c,now,true);return;}log(r,`${target.name} did not have ${NAMES[a.named]}.`,now);break;}
  case 'dig':if(r.deck.length>1){r.pending={kind:'dig',actor:p.id,card:r.deck.shift(),expires:now+CHOICE_MS};clearFutures(r);return;}break;
  case 'bury':{const card=r.deck.shift();if(card){reinsertion(r,p,[card],now,{kind:'end',player:p.id},{bury:true});return;}break;}
  case 'grave':selectMany(r,p,dead(r),'deck',now);return;
@@ -127,7 +134,7 @@ export function tick(r,now){if(r.phase!=='playing')return false;const a=r.pendin
  else if(a.kind==='revive')revive(r,p,dead(r)[randomInt(dead(r).length)].id,now);
  else if(a.kind==='dig')deliverDraw(r,p,a.card,now);
  else if(a.kind==='contribute'){const t=player(r,a.target);contribute(r,t,t.hand[randomInt(t.hand.length)].id,now);}
- else if(a.kind==='steal'){const t=player(r,a.target);transferred(r,t,p,t.hand[randomInt(t.hand.length)],now);}
+ else if(a.kind==='steal'){const t=player(r,a.target);transferred(r,t,p,t.hand[randomInt(t.hand.length)],now,true);}
  return true;}
  if(now>=r.deadline){log(r,'Turn timer expired: drawing automatically.',now);draw(r,player(r,r.turn),now);return true;}return false;
 }
@@ -171,7 +178,7 @@ export function act(r,pid,a,now){const p=player(r,pid);requireThat(p,'You are no
  if(pending.kind==='revive'){requireThat(a.type==='revive'&&pending.actor===pid,'Waiting for a revival.');revive(r,p,a.target,now);return;}
  if(pending.kind==='dig'){requireThat(a.type==='dig'&&pending.actor===pid,'Waiting for Dig Deeper.');const card=a.keep?pending.card:r.deck.shift();if(!a.keep)r.deck.unshift(pending.card);deliverDraw(r,p,card,now);return;}
  if(pending.kind==='contribute'){requireThat(a.type==='give'&&pending.target===pid,'Waiting for a card contribution.');contribute(r,p,a.cardId,now);return;}
- if(pending.kind==='steal'){requireThat(a.type==='steal'&&pending.actor===pid,'Waiting for a card choice.');const t=player(r,pending.target),c=t.hand.find(c=>c.id===a.cardId);requireThat(c,'Choose a shown card.');transferred(r,t,p,c,now);return;}
+ if(pending.kind==='steal'){requireThat(a.type==='steal'&&pending.actor===pid,'Waiting for a card choice.');const t=player(r,pending.target),c=t.hand.find(c=>c.id===a.cardId);requireThat(c,'Choose a shown card.');transferred(r,t,p,c,now,true);return;}
  if(pending.kind==='favor'){requireThat(a.type==='give'&&pending.target===pid,'Waiting for a Favor.');give(r,p,player(r,pending.actor),a.cardId,now);return;}
  throw new GameError('Wait for the action to finish.');
  }
@@ -202,5 +209,5 @@ export function act(r,pid,a,now){const p=player(r,pid);requireThat(p,'You are no
 }
 export function join(r,p,now){const existing=r.players.find(q=>q.tokenHash===p.tokenHash);if(existing){existing.seen=now;return existing;}requireThat(r.phase==='lobby','This game has already started. Ask the host for a rematch.');const max=limits(r).max;requireThat(r.players.length<max,`This room is full (${max} players).`);requireThat(!r.players.some(q=>q.name.toLowerCase()===p.name.toLowerCase()),'That name is already taken in this room.');r.players.push(p);if(!r.host)r.host=p.id;log(r,`${p.name} joined the room.`,now);return p;}
 export function view(r,pid,now){const me=player(r,pid);requireThat(me,'You are no longer in this room.');let pending=null;if(r.pending){const a=r.pending;pending={kind:a.kind,actor:a.actor,expires:a.expires,target:a.target??null};if(a.kind==='alter'&&a.actor===pid)pending.cards=a.cards.map(({id,type,art,faceUp})=>({id,type,art,...(faceUp?{faceUp}: {})}));if(a.kind==='reaction')Object.assign(pending,{effect:a.effect,nopes:a.nopes,lastNopeBy:lastNopeBy(a),passed:a.passed,named:a.named});if(a.kind==='dig'&&a.actor===pid)pending.card=a.card;if(a.kind==='reinsert'&&a.bury&&a.actor===pid)pending.card=a.kitten;if(a.kind==='steal'&&a.actor===pid)pending.cards=player(r,a.target).hand;if(a.kind==='reinsert')Object.assign(pending,{zombie:!!a.zombie,bury:!!a.bury,imploding:!!a.imploding,remaining:1+(a.remaining?.length||0)});if(a.kind==='contribute')pending.destination=a.destination;if(a.kind==='survive'&&a.actor===pid)Object.assign(pending,{canSave:me.hand.some(c=>c.type==='zombie'),canClone:r.turn===pid&&r.discard.at(-1)?.type==='zombie'&&me.hand.some(c=>c.type==='clone')});}
- return {ranked:!!r.ranking?.length&&r.ranking.every(p=>p.accountId),profileLinked:!!me.accountId,mode:modeOf(r),recipe:r.recipe??RECIPES[0]?.id,modeInfo:MODES[modeOf(r)],limits:limits(r),recipeInfo:modeOf(r)==='recipes'?recipeOf(r):null,edition:r.edition??'original',setup:r.setup??null,code:r.code,host:r.host,phase:r.phase,me:pid,hand:me.hand,future:me.future??null,knowledge:me.knowledge??null,direction:r.direction||1,players:r.players.map(p=>({id:p.id,name:p.name,avatarId:avatarFor(p),photoKey:p.photoKey,savedProfile:!!p.accountId,ready:p.ready,alive:p.alive,count:p.hand.length,online:now-p.seen<20000,grave:!!p.grave,barking:!!p.barking,takeThat:r.takeThat?.[p.id]??null,marked:p.hand.filter(c=>c.marked).map(plain)})),deckCount:r.deck.length,faceUp:r.deck.flatMap((c,i)=>c.faceUp?[{position:i+1,type:c.type}]:[]),discard:r.discard.slice(-1)[0]??null,pending,turn:r.turn,owed:r.owed,attacked:r.attacked,turnNumber:r.turnNumber,deadline:r.deadline,winner:r.winner??null,round:r.round,visuals:r.visuals||[],log:r.log,chat:r.chat,serverTime:now};
+ return {ranked:!!r.ranking?.length&&r.ranking.every(p=>p.accountId),profileLinked:!!me.accountId,mode:modeOf(r),recipe:r.recipe??RECIPES[0]?.id,modeInfo:MODES[modeOf(r)],limits:limits(r),recipeInfo:modeOf(r)==='recipes'?recipeOf(r):null,edition:r.edition??'original',setup:r.setup??null,code:r.code,host:r.host,phase:r.phase,me:pid,hand:me.hand,future:me.future??null,knowledge:me.knowledge??null,direction:r.direction||1,players:r.players.map(p=>({id:p.id,name:p.name,avatarId:avatarFor(p),photoKey:p.photoKey,savedProfile:!!p.accountId,ready:p.ready,alive:p.alive,count:p.hand.length,online:now-p.seen<20000,grave:!!p.grave,barking:!!p.barking,takeThat:r.takeThat?.[p.id]??null,marked:p.hand.filter(c=>c.marked).map(plain)})),deckCount:r.deck.length,faceUp:r.deck.flatMap((c,i)=>c.faceUp?[{position:i+1,type:c.type}]:[]),discard:r.discard.slice(-1)[0]??null,pending,turn:r.turn,owed:r.owed,attacked:r.attacked,turnNumber:r.turnNumber,deadline:r.deadline,winner:r.winner??null,round:r.round,visuals:r.visuals||[],steals:(r.steals||[]).filter(e=>e.owner===pid&&now-e.at<7000),log:r.log,chat:r.chat,serverTime:now};
 }
