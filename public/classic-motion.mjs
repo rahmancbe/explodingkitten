@@ -19,7 +19,7 @@ export function createClassicMotion({enabled,cardHTML,motionEnabled,cardName}){
   return {seats,hand,cards:state?.hand||[],deck:rect(document.querySelector('.deck-button')),discard:rect(document.querySelector('.discard-pile .card-inspect,.discard-pile .empty-pile')),me:state?.me};
  }
  function clear(){for(const a of animations)a.cancel();animations.clear();for(const t of timers)clearTimeout(t);timers.clear();layer?.remove();layer=null;}
- function check(){if(!allowed())clear();}
+ function check(){if(!allowed())clear();markReceived();}
  function later(fn,ms){const id=setTimeout(()=>{timers.delete(id);if(allowed())fn();},ms);timers.add(id);}
  function node(html,r){if(!r)return null;if(!layer){layer=document.createElement('div');layer.className='classic-motion-layer';layer.setAttribute('aria-hidden','true');document.body.append(layer);}const el=document.createElement('div');el.className='classic-motion-sprite';el.innerHTML=html;Object.assign(el.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});layer.append(el);return el;}
  function animate(el,frames,duration=500,remove=true){if(!el)return;const a=el.animate(frames,{duration,easing:'ease-in-out',fill:'forwards'});animations.add(a);a.finished.catch(()=>{}).finally(()=>{animations.delete(a);if(remove)el.remove();});}
@@ -48,23 +48,46 @@ export function createClassicMotion({enabled,cardHTML,motionEnabled,cardName}){
  }
  const theftTracker=createVisualTracker();
  let feedback=null,expiry,context;
+ // The app rebuilds the hand on sync. Reapply the marker without restarting its timer.
+ const received=new Map();
+ function markReceived(){
+  for(const el of document.querySelectorAll('.hand-card[data-card]')){
+   el.classList.toggle('just-received',received.has(el.dataset.card));
+  }
+ }
+ function forgetReceived(){
+  for(const timer of received.values())clearTimeout(timer);
+  received.clear();
+  markReceived();
+ }
+ function highlight(id){
+  clearTimeout(received.get(id));
+  received.set(id,setTimeout(()=>{received.delete(id);markReceived();},3500));
+  markReceived();
+ }
  function dismiss(){clearTimeout(expiry);feedback?.remove();feedback=null;}
  function stolenCards(state,before){
   const key=JSON.stringify([state.code,state.round,state.me]);
   const visible=!dead&&!document.hidden&&location.hash==='#table'&&state.phase==='playing';
-  if(!visible||context!==key)dismiss();
-  const losses=theftTracker.update({...state,visuals:state.steals},visible&&context===key);
+  if(!visible||context!==key){dismiss();forgetReceived();}
+  const transfers=theftTracker.update({...state,visuals:state.steals},visible&&context===key);
   context=key;
   const messages=[];
-  for(const loss of losses){
-   const card=before.cards.find(c=>c.id===loss.cardId);
-   if(!card||loss.owner!==before.me)continue;
+  for(const loss of transfers){
+   const incoming=loss.taker===state.me;
+   const card=(incoming?state.hand:before.cards).find(c=>c.id===loss.cardId);
+   if(!card||(!incoming&&loss.owner!==before.me))continue;
    if(!messages.length){
     dismiss();
     feedback=document.createElement('div');
     feedback.className='steal-feedback';
     feedback.setAttribute('role','status');
     document.body.append(feedback);
+   }
+   if(incoming){
+    highlight(card.id);
+    messages.push('You received '+cardName(card.type));
+    continue;
    }
    const who=state.players.find(p=>p.id===loss.taker)?.name||'Someone';
    messages.push(who+' took '+cardName(card.type));
@@ -92,7 +115,7 @@ export function createClassicMotion({enabled,cardHTML,motionEnabled,cardName}){
   }
  }
  function accept(state,before){stolenCards(state,before);const events=tracker.update(state,allowed());events.forEach((e,i)=>later(()=>effect(e,before,state),i*140));}
- function reset(){dismiss();clear();}
+ function reset(){forgetReceived();dismiss();clear();}
  function hidden(){if(document.hidden)reset();}reduced.addEventListener('change',check);document.addEventListener('visibilitychange',hidden);window.addEventListener('resize',clear);window.addEventListener('hashchange',reset);
  return {capture,accept,check,destroy(){dead=true;reset();reduced.removeEventListener('change',check);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('resize',clear);window.removeEventListener('hashchange',reset);}};
 }

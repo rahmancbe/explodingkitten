@@ -41,13 +41,18 @@ test('a resolved pair identifies the exact lost card privately, once, and expire
   if(cancel)act(r,b.id,{type:'nope'},now);
   resolve(r);
   const losses=view(r,b.id,end).steals;
-  assert.deepEqual(view(r,a.id,end).steals,[]);
+  const received=view(r,a.id,end).steals;
+  assert.deepEqual(received,losses);
   assert.deepEqual(view(r,c.id,end).steals,[]);
   if(cancel){assert.deepEqual(losses,[]);continue;}
   const lost=prior.find(x=>!b.hand.some(y=>y.id===x.id));
   assert.equal(losses.length,1);
   assert.equal(losses[0].cardId,lost.id);
   assert.equal(losses[0].taker,a.id);
+  assert.ok(a.hand.some(card=>card.id===received[0].cardId));
+  assert.deepEqual(view(r,a.id,end+7000).steals,[]);
+  a.hand=a.hand.filter(card=>card.id!==lost.id);
+  assert.deepEqual(view(r,a.id,end+1).steals,[]);
   assert.ok(!JSON.stringify(view(r,c.id,end)).includes(lost.id));
   assert.deepEqual(view(r,b.id,end+7000).steals,[]);
  }
