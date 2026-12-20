@@ -95,3 +95,14 @@ test('the original defender can Nope again after another player counters',()=>{
  assert.equal(r.turn,a.id);
  assert.equal(r.owed,1);
 });
+
+test('normal turns expire at exactly 60 seconds and renew for the next player',()=>{
+ const r=game(),first=r.turn;
+ r.deck.unshift(newCard('skip'));
+ assert.equal(r.deadline,now+60000);
+ assert.equal(tick(r,now+59999),false);
+ assert.equal(r.turn,first);
+ assert.equal(tick(r,now+60000),true);
+ assert.notEqual(r.turn,first);
+ assert.equal(r.deadline,now+120000);
+});
