@@ -29,6 +29,13 @@
       "when": 1797146093488,
       "tag": "0003_profile_portraits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797796814663,
+      "tag": "0004_club_admin",
+      "breakpoints": true
     }
   ]
 }

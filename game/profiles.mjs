@@ -7,7 +7,9 @@ const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).joi
 export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));
 const random=()=>crypto.randomUUID().replaceAll('-','');
 export function suggestedUsername(name){const slug=name.normalize('NFKD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase().slice(0,16);return slug.length>=3?slug:(slug?slug+'cat':'player');}
-const publicProfile=p=>({id:p.id,username:p.username,name:p.name,avatarId:p.avatar_id??p.avatarId,photoKey:p.photo_key??null});
+// Immutable production account ID. Display names and usernames confer no privileges.
+export const isOwner=id=>id==='380d34aa-93ab-4ea4-a717-ac1d698292d7';
+const publicProfile=p=>({id:p.id,...(isOwner(p.id)?{admin:true}:{}),username:p.username,name:p.name,avatarId:p.avatar_id??p.avatarId,photoKey:p.photo_key??null});
 // Idempotent backfill: shuffle existing profiles once, then preserve their assignments.
 export async function ensureAvatars(db){if(!await db.prepare('SELECT id FROM player_accounts WHERE avatar_id IS NULL LIMIT 1').first())return;await db.prepare(`WITH shuffled AS (SELECT id,(ROW_NUMBER() OVER (ORDER BY random())-1)%20 AS avatar FROM player_accounts WHERE avatar_id IS NULL) UPDATE player_accounts SET avatar_id=(SELECT avatar FROM shuffled WHERE shuffled.id=player_accounts.id) WHERE avatar_id IS NULL`).run();}
 export async function roomAvatars(db,r){const ids=r.players.filter(p=>p.accountId).map(p=>p.accountId);if(!ids.length)return;const rows=await db.prepare('SELECT id,avatar_id,photo_key FROM player_accounts WHERE id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();for(const p of r.players){const a=rows.results.find(a=>a.id===p.accountId);if(a){p.avatarId=a.avatar_id;Object.defineProperty(p,'photoKey',{value:a.photo_key,configurable:true,enumerable:false});}}}
@@ -17,7 +19,7 @@ export async function getProfile(request,db,now=Date.now()){
  await ensureAvatars(db);const token=cookieValue(request);if(!token)return null;
  const account=await db.prepare('SELECT a.id,a.username,a.name,a.avatar_id,a.photo_key FROM player_accounts a JOIN player_sessions s ON s.account_id=a.id WHERE s.token_hash=? AND s.expires>?').bind(await digest(token),now).first();return account?publicProfile(account):null;
 }
-async function pinHash(pin,salt){const key=await crypto.subtle.importKey('raw',encoder.encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256));}
+export async function pinHash(pin,salt){const key=await crypto.subtle.importKey('raw',encoder.encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256));}
 function equal(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
 async function limit(db,key,max,window,now){const r=await db.prepare('INSERT INTO request_limits (key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN expires<=? THEN 1 ELSE count+1 END,expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END RETURNING count').bind(key,now+window,now,now).first();if(r.count>max)fail('Too many attempts. Please wait before trying again.',429);}
 async function session(request,db,account,remember,now){const token=random()+random();await db.prepare('INSERT INTO player_sessions(token_hash,account_id,expires) VALUES (?,?,?)').bind(await digest(token),account.id,now+(remember?TTL:86400000)).run();return json({profile:publicProfile(account)},200,sessionCookie(request,token,remember));}

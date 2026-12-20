@@ -46,3 +46,61 @@ test('avatar changes follow a player, invalid photos fail, profile history requi
  assert.equal((await f.call(0,'rooms/'+room.code)).data.players[0].avatarId,4);
  assert.equal((await handleProfile(new Request('https://game.test/api/profile?history=1'),{DB:f.db})).status,401);
 });
+
+import {handleAdmin} from '../game/admin.mjs';
+async function adminFixture(){
+ const f=fixture(),{sql,db,cookies,signup}=f;
+ sql.exec(readFileSync(new URL('../drizzle/0004_club_admin.sql',import.meta.url),'utf8'));
+ const owner=await signup(0,'Local owner'),other=await signup(1,'rahman'),extra=await signup(2,'Other');
+ const id='380d34aa-93ab-4ea4-a717-ac1d698292d7';
+ sql.exec('BEGIN; PRAGMA defer_foreign_keys = ON;');
+ sql.prepare('UPDATE player_accounts SET id=? WHERE id=?').run(id,owner.id);
+ sql.prepare('UPDATE player_sessions SET account_id=? WHERE account_id=?').run(id,owner.id);
+ sql.exec('COMMIT');
+ const admin=(index=0,body,origin='https://game.test')=>handleAdmin(new Request('https://game.test/admin?data=1',{
+  method:body?'POST':'GET',headers:{cookie:cookies[index]||'',origin,'content-type':'application/json'},body:body?JSON.stringify(body):undefined
+ }),{DB:db});
+ return {...f,admin,id,other,extra};
+}
+test('admin requires the immutable owner account, including reads and mutations',async()=>{
+ const {admin,call,id,other}=await adminFixture();
+ assert.equal((await call(0,'profile')).data.profile.admin,true);
+ assert.equal((await call(1,'profile')).data.profile.admin,undefined);
+ assert.equal((await admin(4)).status,401);
+ assert.equal((await admin(1)).status,403);
+ const reset={type:'pin',id:other.id,pin:'5991'};
+ assert.equal((await admin(1,reset)).status,403);
+ assert.equal((await admin(0,reset,'https://other.test')).status,403);
+ assert.equal((await admin(0,{...reset,id})).status,403);
+ assert.equal((await admin(0,reset)).status,200);
+ assert.equal((await call(1,'profile')).data.profile,null);
+ const result=await (await admin()).text();
+ assert.doesNotMatch(result,/5991|pin_hash|signup_key|token_hash|salt/);
+ assert.match(result,/Reset PIN/);
+ await call(0,'profile',{type:'logout'});
+ assert.equal((await admin()).status,401);
+});
+test('correcting results, merging profiles and closing idle rooms are atomic and audited',async()=>{
+ const {admin,sql,id,other,extra}=await adminFixture();
+ const result=sql.prepare("INSERT INTO game_results VALUES('TEST',1,?,'party',null,?,?,2,1234)");
+ result.run(id,1,1);result.run(other.id,0,0);
+ const change={type:'winner',code:'TEST',round:1,id:other.id,old:id};
+ assert.equal((await admin(0,change)).status,200);
+ assert.equal((await admin(0,change)).status,409);
+ const room={phase:'playing',players:[{accountId:other.id,seen:Date.now(),hand:['secret-card']}],chat:['secret-chat']};
+ sql.prepare("INSERT INTO rooms VALUES('R',?,1,?)").run(JSON.stringify(room),Date.now()+60000);
+ assert.doesNotMatch(await (await admin()).text(),/secret-card|secret-chat/);
+ const close={type:'close',code:'R',version:1},merge={type:'merge',id:other.id,into:extra.id};
+ assert.equal((await admin(0,close)).status,409);
+ assert.equal((await admin(0,merge)).status,409);
+ assert.equal(sql.prepare('SELECT points FROM game_results WHERE account_id=?').get(other.id).points,1);
+ room.players[0].seen-=3600000;
+ sql.prepare("UPDATE rooms SET state=? WHERE code='R'").run(JSON.stringify(room));
+ assert.equal((await admin(0,close)).status,200);
+ assert.equal((await admin(0,merge)).status,200);
+ const view=await (await admin()).json();
+ assert.equal(view.rooms.length,0);
+ assert.equal(view.players.length,2);
+ assert.equal(view.results.find(x=>x.won).player,extra.id);
+ assert.equal(view.audit.length,3);
+});

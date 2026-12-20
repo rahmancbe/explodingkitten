@@ -218,6 +218,7 @@ function profilePage(){
  const data=historyUser===profile.id?historyData:null,r=data?.record;
  app.innerHTML=`<section class="settings"><div class="title"><h1>Profile</h1>${btn('Sign out','logout',state?.phase==='playing','ghost')}</div>
  <div class="row person">${avatar(profile)}<div><strong>${esc(profile.name)}</strong><br><button class="quiet" data-action="copy-username">@${esc(profile.username)} ⧉</button></div><button class="button secondary" data-action="pick">Change avatar</button></div>
+ ${profile.admin?'<div class="row"><a class="button secondary" href="/admin">Club admin</a><small>Owner only</small></div>':''}
  <div class="title"><h2>Your record</h2><a href="#leaderboard">Leaderboard</a></div>
  ${r?`<div class="record">${[[r.games,'Games'],[r.wins,'Wins'],[r.points,'Points'],[(r.games?Math.round(100*r.wins/r.games):0)+'%','Win rate']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>
  <details><summary>Game history · ranked rounds</summary>${data.games.map(g=>`<div class="row"><span>${new Date(g.finished).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><span>${esc(config.modes[g.mode]?.name||g.mode)} · ${g.player_count} players</span><b>${g.won?'Won · +'+g.points:'Lost'}</b></div>`).join('')||'<p>No ranked rounds yet.</p>'}</details>`:`<p>${esc(historyError||'Loading record…')}</p>`}

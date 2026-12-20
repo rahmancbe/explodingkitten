@@ -20,3 +20,9 @@ export const gameResults = sqliteTable('game_results', {
  roomCode: text('room_code').notNull(), round: integer('round').notNull(), accountId: text('account_id').notNull().references(()=>playerAccounts.id),
  mode: text('mode').notNull(), recipe: text('recipe'), won: integer('won').notNull(), points: integer('points').notNull(), playerCount: integer('player_count').notNull(), finished: integer('finished').notNull()
 }, (table)=>[primaryKey({columns:[table.roomCode,table.round,table.accountId]}),index('game_results_account').on(table.accountId,table.mode)]);
+
+export const adminAudit = sqliteTable('admin_audit', {
+ id: text('id').primaryKey(), actor: text('actor').notNull(),
+ action: text('action').notNull(), detail: text('detail').notNull(),
+ created: integer('created').notNull()
+});
