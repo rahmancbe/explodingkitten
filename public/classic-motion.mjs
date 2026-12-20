@@ -8,7 +8,7 @@ export function createVisualTracker(){
   return enabled&&!initial&&['playing','finished'].includes(state.phase)?fresh.slice(-6):[];
  }};
 }
-export function createClassicMotion({enabled,cardHTML,motionEnabled,cardName}){
+export function createClassicMotion({tableVisible,enabled,cardHTML,motionEnabled,cardName}){
  const tracker=createVisualTracker(),animations=new Set(),timers=new Set();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let layer=null,dead=false;
  const allowed=()=>!dead&&enabled()&&!reduced.matches;
@@ -68,7 +68,7 @@ export function createClassicMotion({enabled,cardHTML,motionEnabled,cardName}){
  function dismiss(){clearTimeout(expiry);feedback?.remove();feedback=null;}
  function stolenCards(state,before){
   const key=JSON.stringify([state.code,state.round,state.me]);
-  const visible=!dead&&!document.hidden&&location.hash==='#table'&&state.phase==='playing';
+  const visible=!dead&&tableVisible()&&state.phase==='playing';
   if(!visible||context!==key){dismiss();forgetReceived();}
   const transfers=theftTracker.update({...state,visuals:state.steals},visible&&context===key);
   context=key;

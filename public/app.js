@@ -22,7 +22,9 @@ const setupLabel=n=>n<=3?'Paw-print set · 2–3 players':n<=7?'Non-paw set · 4
 const my=()=>state?.players.find(p=>p.id===state.me);const pname=id=>state?.players.find(p=>p.id===id)?.name||'Player';
 const cardHTML=(card,size='')=>{const type=typeof card==='string'?card:card.type,c=activeCards().find(c=>c.id===type)||byId[type],art=typeof card==='string'?0:card.art||0;if(!c)return '';const mode=location.hash==='#cards'?catalogMode:state?.mode||catalogMode;const design=cardTheme==='illustrated'?tintedCards[type]:rebuiltCards[type==='exploding'&&mode==='zombie'?'explodingZombie':type];if(design){const [x,y,w,h]=design.rect,[sw,sh]=design.size;return `<span class="approved-card ${size}" role="img" aria-label="${esc(c.name)}" data-card-art="${esc(type)}" data-art-theme="${cardTheme==='illustrated'?'illustrated':'rebuilt'}"><span class="approved-face" style="${cardTheme==='original'?'border-radius:4%;':''}--card-ratio:${w/h};background-image:url('${design.sheet}');background-size:${sw/w*100}% ${sh/h*100}%;background-position:${x/(sw-w)*100}% ${y/(sh-h)*100}%"></span></span>`;}return `<img class="original-card ${size}" src="${esc(c.images[art%c.images.length])}" alt="${esc(c.name)}" loading="lazy" draggable="false">`;};
 
-const classicMotion=createClassicMotion({enabled:()=>layoutTheme==='classic2'&&gentleMotion&&location.hash==='#table'&&!document.hidden,cardHTML,motionEnabled:()=>gentleMotion,cardName:type=>activeCards().find(c=>c.id===type)?.name||byId[type]?.name||type});
+// Multiplayer keeps #room while playing. Practice uses #table.
+const tableVisible=()=>!document.hidden&&!!app.querySelector('.table-page');
+const classicMotion=createClassicMotion({tableVisible,enabled:()=>layoutTheme==='classic2'&&gentleMotion&&tableVisible(),cardHTML,motionEnabled:()=>gentleMotion,cardName:type=>activeCards().find(c=>c.id===type)?.name||byId[type]?.name||type});
 const avatarTypes=["defuse", "skip", "future", "exploding", "nope", "attack", "alterNow", "taco", "favor", "shuffle", "potato", "melon", "beard", "rainbow", "decat", "bottom", "feral", "targeted", "attackDead", "lantern"];
 const avatar=p=>{
  let i=p?.avatarId;

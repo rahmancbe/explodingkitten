@@ -92,3 +92,23 @@ test('Nope controls distinguish a defender from another player who can restore t
  assert.deepEqual(controls('player').nope,{label:'Counter Nope',disabled:false});
  assert.equal(controls('player').pass.label,'Keep canceled');
 });
+
+test('multiplayer #room and practice #table both enable feedback on the visible game table',()=>{
+ const setup=source.slice(source.indexOf('const tableVisible='),source.indexOf('\n',source.indexOf('const classicMotion=')));
+ const context={location:{hash:'#room'},document:{hidden:false},app:{querySelector:selector=>selector==='.table-page'},
+  createClassicMotion:options=>options,layoutTheme:'classic2',gentleMotion:true,cardHTML:()=>''};
+ const options=vm.runInNewContext(setup+'\nclassicMotion',context);
+ for(const hash of ['#room','#table']){
+  context.location.hash=hash;
+  assert.equal(options.tableVisible(),true);
+  assert.equal(options.enabled(),true);
+ }
+ context.gentleMotion=false;
+ assert.equal(options.enabled(),false);
+ assert.equal(options.tableVisible(),true);
+ context.document.hidden=true;
+ assert.equal(options.tableVisible(),false);
+ context.document.hidden=false;
+ context.app.querySelector=()=>null;
+ assert.equal(options.tableVisible(),false);
+});
