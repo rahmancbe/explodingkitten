@@ -6,7 +6,7 @@ const idle=15*60000;
 const shell=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Club admin · Exploding Kitten Club</title><link rel="stylesheet" href="/admin.css"></head>
 <body><header><a class="brand" href="/#lobby"><b>✳</b>Exploding Kitten Club</a><span>Club admin</span><a class="back" href="/#lobby">Back to lobby</a><div id="owner"></div></header>
-<div class="layout"><aside><nav></nav><small>Private access · Rahman only</small></aside><main>Loading club…</main></div>
+<div class="layout"><aside><nav></nav><small>Private access · @rahmancbe only</small></aside><main>Loading club…</main></div>
 <dialog></dialog><div role="status" id="notice"></div><script type="module" src="/admin.mjs"></script></body></html>`;
 export async function handleAdmin(req,env){
  try{
@@ -27,7 +27,7 @@ export async function handleAdmin(req,env){
     return {code:row.code,version:row.version,phase:r.phase,mode:r.mode,round:r.round,turn:r.turnNumber,seats,
      abandoned:r.players.every(p=>p.seen<now-idle)};
    });
-   const audit=await rows('SELECT action,detail,created FROM admin_audit ORDER BY created DESC LIMIT 500');
+   const audit=await rows('SELECT l.action,l.detail,l.created,a.username AS actor FROM admin_audit l LEFT JOIN player_accounts a ON a.id=l.actor ORDER BY l.created DESC LIMIT 500');
    return reply({me,players,results,rooms,audit,now});
   }
   if(req.method!=='POST')return error('Method not allowed.',405);

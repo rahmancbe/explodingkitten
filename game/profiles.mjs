@@ -8,7 +8,7 @@ export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encode
 const random=()=>crypto.randomUUID().replaceAll('-','');
 export function suggestedUsername(name){const slug=name.normalize('NFKD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase().slice(0,16);return slug.length>=3?slug:(slug?slug+'cat':'player');}
 // Immutable production account ID. Display names and usernames confer no privileges.
-export const isOwner=id=>id==='380d34aa-93ab-4ea4-a717-ac1d698292d7';
+export const isOwner=id=>id==='7ba0207b-6b00-40d0-a32d-5c7883f6b377';
 const publicProfile=p=>({id:p.id,...(isOwner(p.id)?{admin:true}:{}),username:p.username,name:p.name,avatarId:p.avatar_id??p.avatarId,photoKey:p.photo_key??null});
 // Idempotent backfill: shuffle existing profiles once, then preserve their assignments.
 export async function ensureAvatars(db){if(!await db.prepare('SELECT id FROM player_accounts WHERE avatar_id IS NULL LIMIT 1').first())return;await db.prepare(`WITH shuffled AS (SELECT id,(ROW_NUMBER() OVER (ORDER BY random())-1)%20 AS avatar FROM player_accounts WHERE avatar_id IS NULL) UPDATE player_accounts SET avatar_id=(SELECT avatar FROM shuffled WHERE shuffled.id=player_accounts.id) WHERE avatar_id IS NULL`).run();}

@@ -66,7 +66,7 @@ function display(){
  const controls=section<=3?`<select id="period" aria-label="Time range">${[7,30,90,0].map(d=>`<option value="${d}" ${days===d?'selected':''}>${d?'Last '+d+' days':'All time'}</option>`).join('')}</select>`:'';
  const views=[overview,()=>panel('Player accounts',players()),()=>panel('Ranked matches',historyList()),()=>panel('Standings',table(['Rank','Player','Games','Wins','Points','Win rate'],ranked.filter(p=>p.games).map((p,i)=>[i+1,who(p),p.games,p.wins,p.points,rate(p)+'%'])),'<a href="#match-history">Correct a result ›</a>'),
  ()=>panel('Rooms',table(['Room','Pack','Status','Seats','Connected',''],data.rooms.map(r=>[esc(r.code),mode(r.mode),r.abandoned?'Idle':esc(r.phase),r.seats.length,r.seats.filter(s=>s.online).length,action('View room','room',r.code)]))),
- ()=>panel('Audit log',table(['When','Owner','Action','Details'],data.audit.map(a=>[date(a.created),esc(data.me.name),esc(a.action),esc(a.detail)])))];
+ ()=>panel('Audit log',table(['When','Owner','Action','Details'],data.audit.map(a=>[date(a.created),a.actor?'@'+esc(a.actor):'Former owner',esc(a.action),esc(a.detail)])))];
  main.innerHTML=`<div class="line title"><div><h1>${sections[section]}</h1><small>${subtitles[section]}</small></div><div class="tools">${controls}${action('Refresh','refresh')}${action('Export CSV','export')}</div></div>${views[section]()}`;
 }
 function notify(t){$('#notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',4000)}

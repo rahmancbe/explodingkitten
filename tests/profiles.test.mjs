@@ -51,11 +51,14 @@ import {handleAdmin} from '../game/admin.mjs';
 async function adminFixture(){
  const f=fixture(),{sql,db,cookies,signup}=f;
  sql.exec(readFileSync(new URL('../drizzle/0004_club_admin.sql',import.meta.url),'utf8'));
- const owner=await signup(0,'Local owner'),other=await signup(1,'rahman'),extra=await signup(2,'Other');
- const id='380d34aa-93ab-4ea4-a717-ac1d698292d7';
+ const owner=await signup(0,'rahmancbe'),other=await signup(1,'rahman'),extra=await signup(2,'Other');
+ const id='7ba0207b-6b00-40d0-a32d-5c7883f6b377',former='380d34aa-93ab-4ea4-a717-ac1d698292d7';
  sql.exec('BEGIN; PRAGMA defer_foreign_keys = ON;');
- sql.prepare('UPDATE player_accounts SET id=? WHERE id=?').run(id,owner.id);
- sql.prepare('UPDATE player_sessions SET account_id=? WHERE account_id=?').run(id,owner.id);
+ for(const [account,key] of [[owner,id],[other,former]]){
+  sql.prepare("UPDATE player_accounts SET id=?,name='rahman' WHERE id=?").run(key,account.id);
+  sql.prepare('UPDATE player_sessions SET account_id=? WHERE account_id=?').run(key,account.id);
+  account.id=key;
+ }
  sql.exec('COMMIT');
  const admin=(index=0,body,origin='https://game.test')=>handleAdmin(new Request('https://game.test/admin?data=1',{
   method:body?'POST':'GET',headers:{cookie:cookies[index]||'',origin,'content-type':'application/json'},body:body?JSON.stringify(body):undefined
@@ -68,6 +71,10 @@ test('admin requires the immutable owner account, including reads and mutations'
  assert.equal((await call(1,'profile')).data.profile.admin,undefined);
  assert.equal((await admin(4)).status,401);
  assert.equal((await admin(1)).status,403);
+ assert.equal((await admin(2)).status,403);
+ const current=await (await admin()).json();
+ assert.equal(current.me.username,'rahmancbe');
+ assert.equal(current.me.id,id);
  const reset={type:'pin',id:other.id,pin:'5991'};
  assert.equal((await admin(1,reset)).status,403);
  assert.equal((await admin(0,reset,'https://other.test')).status,403);
