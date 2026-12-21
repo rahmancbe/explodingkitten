@@ -198,3 +198,19 @@ test('all 13 recipes finish with draw/choice timeouts while conserving every car
   assert.equal(r.phase,'finished',`${recipe.id}/${n}`);assert.equal(r.players.filter(p=>p.alive).length,1);
  }
 });
+
+test('final standings ignore reversed Zombie deaths and reflect cards actually retained',()=>{
+ const r=game(4),[a,b,c,d]=r.players;
+ kill(r,a);r.turn=b.id;r.deck.unshift(newCard('exploding'));
+ act(r,b.id,{type:'draw'},NOW);act(r,b.id,{type:'survive',save:true},NOW);
+ act(r,b.id,{type:'revive',target:a.id},NOW);
+ for(let i=0;i<2;i++)act(r,b.id,{type:'reinsert',position:0},NOW);
+ kill(r,c);kill(r,d);
+ assert.equal(view(r,a.id,NOW).finalHands,undefined);
+ c.hand=[newCard('skip')];
+ kill(r,a);
+ const hands=view(r,a.id,NOW).finalHands;
+ assert.deepEqual(hands.map(h=>h.id),[b.id,a.id,d.id,c.id]);
+ assert.deepEqual(hands.map(h=>h.place),[1,2,3,4]);
+ assert.deepEqual(hands[3].cards.map(x=>x.type),['skip']);
+});

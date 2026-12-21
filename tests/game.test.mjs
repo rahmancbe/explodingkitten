@@ -106,3 +106,33 @@ test('normal turns expire at exactly 60 seconds and renew for the next player',(
  assert.notEqual(r.turn,first);
  assert.equal(r.deadline,now+120000);
 });
+
+test('all final hands appear only after victory, survive departures and clear on rematch',()=>{
+ const r=game(10);
+ for(const p of r.players)p.hand=[newCard('taco'),newCard('skip')];
+ const expected=r.players.map(p=>p.hand.map(({type,art})=>({type,art})));
+ for(let i=0;i<9;i++){
+  const p=r.players[i];r.turn=p.id;
+  r.deck.unshift(newCard('exploding'));
+  act(r,p.id,{type:'draw'},now);
+  if(i<8)for(const q of r.players){
+   const state=view(r,q.id,now);
+   assert.equal(state.finalHands,undefined);
+   assert.ok(state.players.every(seat=>!seat.exitHand&&!seat.hand));
+  }
+ }
+ const hands=view(r,r.host,now).finalHands;
+ assert.deepEqual(hands.map(h=>h.place),[1,2,3,4,5,6,7,8,9,10]);
+ assert.deepEqual(hands.map(h=>h.cards),expected.reverse());
+ for(const p of r.players)assert.deepEqual(view(r,p.id,now).finalHands,hands);
+ act(r,r.winner,{type:'leave'},now);
+ assert.deepEqual(view(r,r.host,now).finalHands,hands);
+ act(r,r.host,{type:'rematch'},now);
+ assert.equal(view(r,r.host,now).finalHands,undefined);
+ assert.ok(r.players.every(p=>!p.exitHand));
+});
+test('ending a round early never reveals hands',()=>{
+ const r=game(3);
+ act(r,r.host,{type:'end-game',confirmed:true},now);
+ assert.equal(view(r,r.host,now).finalHands,undefined);
+});
