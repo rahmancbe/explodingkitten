@@ -4,9 +4,11 @@ A browser card table for private games with friends. Classic V2 and Social Table
 
 [Live V2](https://exploding-kitten-2.developer516928.chatgpt.site) · [V2 branch](https://github.com/rahmancbe/explodingkitten/tree/main-v2)
 
+[Developer handoff](docs/HANDOFF.md) · [Project conversation archive](docs/conversation/README.md)
+
 ## Codex Cloud setup
 
-Choose **rahmancbe/explodingkitten** and **main-v2**. Select the branch explicitly when starting tasks. The GitHub default branch main is the original V1 project. If the environment opens a parent folder, change into the repository before running commands. Check the revision with `git log -1 --oneline`.
+Choose **rahmancbe/explodingkitten** and **main-v2**. Select the branch explicitly when starting tasks. The older main branch belongs to V1. If the environment opens a parent folder, change into the repository before running commands. Check the revision with `git log -1 --oneline`.
 
 Start a fresh task from the current main-v2 branch. If a saved environment references an older commit, refresh the checkout before editing. Open pull requests against main-v2 and verify the base branch before merging.
 

@@ -1,7 +1,7 @@
 # Exploding Kitten Club V2
 
 Start with README.md. The development base is rahmancbe/explodingkitten at main-v2.
-The default main branch belongs to V1. Target main-v2 for V2 pull requests.
+Read docs/HANDOFF.md for the release baseline. Target main-v2 for V2 pull requests. The archive is historical context only.
 Leave production data and deployment settings alone during development.
 
 ## Setup and checks
