@@ -1,4 +1,4 @@
-import {getProfile,isOwner,pinHash} from './profiles.mjs';
+import {getProfile,isOwner,pinHash,seasonStarts} from './profiles.mjs';
 const headers={'cache-control':'private, no-store','x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'no-referrer'};
 const reply=(data,status=200)=>Response.json(data,{status,headers});
 const error=(message,status=400)=>reply({error:message},status);
@@ -19,7 +19,7 @@ export async function handleAdmin(req,env){
   if(req.method==='GET'){
    if(!url.searchParams.has('data'))return new Response(shell,{headers:{...headers,'content-type':'text/html; charset=utf-8','content-security-policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
    const players=await rows('SELECT id,name,username,avatar_id avatarId,photo_key photoKey,created FROM player_accounts ORDER BY name COLLATE NOCASE');
-   const results=await rows('SELECT room_code code,round,account_id player,mode,recipe,finished,won,points FROM game_results ORDER BY finished DESC');
+   const results=await rows('SELECT room_code code,round,account_id player,mode,recipe,finished,won,points,place FROM game_results ORDER BY finished DESC');
    // Only project the public seat information. Never serialize raw room state.
    const rooms=(await rows('SELECT code,state,version FROM rooms WHERE expires>? ORDER BY expires DESC',now)).map(row=>{
     const r=JSON.parse(row.state);
@@ -28,7 +28,7 @@ export async function handleAdmin(req,env){
      abandoned:r.players.every(p=>p.seen<now-idle)};
    });
    const audit=await rows('SELECT l.action,l.detail,l.created,a.username AS actor FROM admin_audit l LEFT JOIN player_accounts a ON a.id=l.actor ORDER BY l.created DESC LIMIT 500');
-   return reply({me,players,results,rooms,audit,now});
+   return reply({me,players,results,rooms,audit,now,starts:seasonStarts(now)});
   }
   if(req.method!=='POST')return error('Method not allowed.',405);
   if(req.headers.get('origin')!==url.origin||req.headers.get('sec-fetch-site')==='cross-site')return error('Use the club dashboard.',403);
@@ -51,12 +51,12 @@ export async function handleAdmin(req,env){
   }
   if(a.type==='winner'){
    if(typeof a.code!=='string'||!Number.isInteger(a.round)||typeof a.old!=='string'||typeof a.id!=='string'||a.id===a.old)return error('Choose a different winner.');
-   const match=await rows('SELECT account_id id,username,won FROM game_results JOIN player_accounts ON account_id=id WHERE room_code=? AND round=?',a.code,a.round);
+   const match=await rows('SELECT account_id id,username,won,points,place FROM game_results JOIN player_accounts ON account_id=id WHERE room_code=? AND round=?',a.code,a.round);
    const old=match.find(p=>p.won),next=match.find(p=>p.id===a.id);
    if(!next||old?.id!==a.old)return error('Check the current result.',409);
    return await commit('Corrected winner',a.code+' · Round '+a.round+' · @'+old.username+' → @'+next.username,
-    q('UPDATE game_results SET won=0,points=0 WHERE room_code=? AND round=? AND account_id=? AND won=1 AND EXISTS(SELECT 1 FROM game_results WHERE room_code=? AND round=? AND account_id=?)',a.code,a.round,a.old,a.code,a.round,a.id),
-    q('UPDATE game_results SET won=1,points=player_count-1 WHERE room_code=? AND round=? AND account_id=?',a.code,a.round,a.id));
+    q('UPDATE game_results SET won=0,points=?,place=? WHERE room_code=? AND round=? AND account_id=? AND won=1 AND EXISTS(SELECT 1 FROM game_results WHERE room_code=? AND round=? AND account_id=? AND place IS ?)',next.points,next.place,a.code,a.round,a.old,a.code,a.round,a.id,next.place),
+    q('UPDATE game_results SET won=1,points=?,place=? WHERE room_code=? AND round=? AND account_id=?',old.points,old.place,a.code,a.round,a.id));
   }
   if(typeof a.id!=='string'||isOwner(a.id))return error('The owner account is protected.',403);
   const person=await q('SELECT id,username FROM player_accounts WHERE id=?',a.id).first();

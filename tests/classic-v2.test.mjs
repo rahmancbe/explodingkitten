@@ -13,7 +13,7 @@ function render(overrides={},mobile=false){
  const hand={style:{setProperty:(_,v)=>out.rows=v},querySelectorAll:s=>s==='.hand-slot'?slots:[]};
  const state={players:['a','b','c','d'].map(id=>({id,name:id,alive:true,count:10})),me:'a',turn:'b',direction:1,owed:1,phase:'playing',hand:Array(10).fill({}),...overrides};
  const app={querySelector:s=>s==='.table-surface'?board:s==='.hand'?hand:s==='.hand-controls'?footer:s==='.hand-label'?{remove:noop}:state.pending?reaction:null};
- vm.runInNewContext(fn+';classicV2();',{app,state,phone:{matches:mobile},phoneTable:()=>out.mobile=true,avatar:()=>'',esc:x=>x});return out;
+ vm.runInNewContext(fn+';classicV2();',{app,state,portraits:{face:()=>""},phone:{matches:mobile},phoneTable:()=>out.mobile=true,avatar:()=>'',esc:x=>x});return out;
 }
 test('Classic V2 includes own seat and follows direction, elimination and extra turns',()=>{
  assert.match(render().html,/a · YOU/);

@@ -36,6 +36,20 @@
       "when": 1797796814663,
       "tag": "0004_club_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797913343452,
+      "tag": "0005_comic_portraits",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797914042651,
+      "tag": "0006_ranked_places",
+      "breakpoints": true
     }
   ]
 }

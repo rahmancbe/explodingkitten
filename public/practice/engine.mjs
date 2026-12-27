@@ -22,7 +22,7 @@ function visual(r,kind,actor,now,extra={}){
 }
 const living=r=>r.players.filter(p=>p.alive);
 const player=(r,id)=>r.players.find(p=>p.id===id);
-export function avatarFor(p){if(Number.isInteger(p.avatarId)&&p.avatarId>=0&&p.avatarId<20)return p.avatarId;let hash=2166136261;for(const c of String(p.accountId||p.id))hash=Math.imul(hash^c.charCodeAt(0),16777619);return (hash>>>0)%20;}
+export function avatarFor(p){if(Number.isInteger(p.avatarId)&&p.avatarId>=0&&p.avatarId<24)return p.avatarId;let hash=2166136261;for(const c of String(p.accountId||p.id))hash=Math.imul(hash^c.charCodeAt(0),16777619);return (hash>>>0)%20;}
 const log=(r,text,now)=>{const matches=r.players.filter(p=>text.startsWith(p.name+' '));const actor=matches.length===1?matches[0]:null;r.log.push({id:crypto.randomUUID(),text,at:now,...(actor?{playerId:actor.id,avatarId:avatarFor(actor)}:{})});r.log=r.log.slice(-60);};
 export function makePlayer(name,tokenHash,now){requireThat(typeof name==='string'&&name.trim().length>=1&&name.trim().length<=24,'Use a name with 1–24 characters.');return {id:crypto.randomUUID(),avatarId:randomInt(20),name:name.trim(),tokenHash,hand:[],alive:true,ready:false,seen:now};}
 export function createRoom(code,p,now){p.ready=true;return {mode:'party',edition:'party',code,host:p.id,players:[p],phase:'lobby',deck:[],discard:[],pending:null,turn:null,owed:1,attacked:false,turnNumber:0,deadline:0,log:[],chat:[],receipts:[],round:0,created:now};}
@@ -53,7 +53,7 @@ function start(r,now,first){const n=r.players.length,m=modeOf(r),limit=limits(r)
  const deck=shuffle(Object.entries(counts).filter(([t])=>!['exploding','imploding'].includes(t)).flatMap(([t,count])=>Array.from({length:count-(t===guarantee?n:0)},()=>newCard(t))));
  for(const p of r.players){p.alive=true;p.hand=guarantee?[newCard(guarantee)]:[];delete p.future;delete p.grave;delete p.barking;delete p.knowledge;p.hand.push(...deck.splice(0,handSize-p.hand.length));}
  deck.push(...Array.from({length:counts.exploding||0},()=>newCard('exploding')),...Array.from({length:counts.imploding||0},()=>newCard('imploding')));
- r.mode=m;r.edition=m;r.direction=1;r.stack=[];r.takeThat={};r.revealed=null;r.removed=[];r.deck=shuffle(deck);r.discard=[];r.phase='playing';r.pending=null;r.turn=r.players[0].id;r.owed=1;r.attacked=false;r.turnNumber=1;r.deadline=now+TURN_MS;r.round++;clearFinalHands(r);r.winner=null;r.visuals=[];r.steals=[];
+ r.mode=m;r.edition=m;r.direction=1;r.stack=[];r.takeThat={};r.revealed=null;r.removed=[];r.deck=shuffle(deck);r.discard=[];r.phase='playing';r.pending=null;r.turn=r.players[0].id;r.owed=1;r.attacked=false;r.turnNumber=1;r.deadline=now+TURN_MS;r.round++;r.scoring="placement";clearFinalHands(r);r.winner=null;r.visuals=[];r.steals=[];
  r.setup={players:n,group:m==='party'?(n<=3?'paw':n<=7?'no-paw':'all'):m==='zombie'?(n===2?'paw':n===3?'no-paw':'all'):m,total:Object.values(counts).reduce((a,b)=>a+b,0),handSize,counts};
  log(r,`${MODES[m].name}${m==='recipes'?` · ${recipeOf(r).name}`:''} dealt. ${r.players[0].name} goes first.`,now);
 }
@@ -63,12 +63,18 @@ function next(r,now){r.turn=nextPlayer(r)?.id??null;r.turnNumber++;r.deadline=no
 function endTurn(r,now){clearFutures(r);r.owed--;if(r.owed<=0){r.owed=1;r.attacked=false;next(r,now);}else{r.turnNumber++;r.deadline=now+TURN_MS;}}
 // Keep snapshots separate from live cards and the discard pile. A revived
 // player leaves the elimination order until their next elimination.
+export function placementPoints(count,place){
+ return count-place+(place===1?2:0);
+}
 function finalHands(r){
  const order=r.eliminations||[];
  return r.players.map(p=>{
   const index=order.indexOf(p.id);
   const cards=p.alive||isZombie(r)?p.hand.map(plain):p.exitHand??null;
-  return {id:p.id,name:p.name,avatarId:avatarFor(p),place:p.id===r.winner?1:index<0?null:order.length-index+1,cards};
+  const place=p.id===r.winner?1:index<0?null:order.length-index+1;
+  const ranked=r.ranking?.length===r.players.length&&r.ranking.every(s=>s.accountId);
+  const points=ranked&&r.scoring==='placement'&&place?placementPoints(r.players.length,place):undefined;
+  return {id:p.id,name:p.name,avatarId:avatarFor(p),place,cards,points};
  }).sort((a,b)=>(a.place??Infinity)-(b.place??Infinity));
 }
 function clearFinalHands(r){

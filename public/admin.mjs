@@ -6,7 +6,7 @@ const icon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"
 const key=i=>sections[i].toLowerCase().replace(' ','-');
 const date=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const mode=m=>({party:'Party Pack',classic:'Classic',recipes:'Recipes for Disaster',zombie:'Zombie Kittens'}[m]||'Game');
-let data,days=30,section=0,matches,ranked,people,online,art={},timer,loading=false,writing=false;
+let data,days="month",section=0,matches,ranked,people,online,art={},timer,loading=false,writing=false;
 function avatar(p){
  const i=Number.isInteger(p.avatarId)?p.avatarId:0;
  let style='background-image:url(/club-avatars.png);background-size:400% 400%;background-position:'+(i%4)*100/3+'% '+Math.floor(i/4)*100/3+'%';
@@ -15,6 +15,7 @@ function avatar(p){
   const [x,y,w,h]=tile.rect,[sw,sh]=tile.size,c=w*.76;
   style='background-image:url('+tile.sheet+');background-size:'+sw/c*100+'% '+sh/c*100+'%;background-position:'+(x+w*.12)/(sw-c)*100+'% '+(y+h*.27)/(sh-c)*100+'%';
  }
+ if(i>=20&&i<24)style='background-image:url(/api/profile?comic='+i+'&v=3);background-size:cover';
  if(/^[a-f0-9]{32}$/.test(p.photoKey))style='background-image:url(/api/profile?photo='+p.photoKey+');background-size:cover';
  return `<i class="avatar" style="${esc(style)}"></i>`;
 }
@@ -27,7 +28,9 @@ function summarize(){
  people=new Map(data.players.map(p=>[p.id,{...p,games:0,wins:0,points:0}]));
  online=new Set(data.rooms.flatMap(r=>r.seats.filter(s=>s.online&&s.id).map(s=>s.id)));
  for(const g of data.results){
-  if(days&&g.finished<data.now-days*86400000)continue;
+  if(typeof days==='string'){
+   if(!g.place||g.finished<data.starts[days]||(days==='previous'&&g.finished>=data.starts.month))continue;
+  }else if(days&&g.finished<data.now-days*86400000)continue;
   const p=people.get(g.player);if(!p)continue;
   p.games++;p.wins+=g.won;p.points+=g.points;
   const id=g.code+'-'+g.round;
@@ -35,7 +38,7 @@ function summarize(){
   const m=map.get(id);m.players.push(p);if(g.won)m.winner=p;
  }
  matches=[...map.values()];
- ranked=[...people.values()].sort((a,b)=>b.wins-a.wins||b.points-a.points||a.games-b.games||a.username.localeCompare(b.username));
+ ranked=[...people.values()].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.username.localeCompare(b.username));
 }
 const rate=p=>p.games?Math.round(1000*p.wins/p.games)/10:0;
 function players(){
@@ -62,8 +65,8 @@ function display(){
  summarize();
  $('#owner').innerHTML=who(data.me)+'<small>Owner only</small>';
  $('nav').innerHTML=sections.map((s,i)=>`<a href="#${key(i)}" ${i===section?'aria-current="page"':''}>${icon(i)}${s}</a>`).join('');
- const subtitles=[new Date(data.now).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'All profiles · Match totals reflect the selected period','Select a match to inspect or correct the result','Ranked by wins, then points','Rooms can be closed after 15 minutes without a connected player.','Latest 500 administrative changes'];
- const controls=section<=3?`<select id="period" aria-label="Time range">${[7,30,90,0].map(d=>`<option value="${d}" ${days===d?'selected':''}>${d?'Last '+d+' days':'All time'}</option>`).join('')}</select>`:'';
+ const subtitles=[new Date(data.now).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'All profiles · Match totals reflect the selected period','Select a match to inspect or correct the result','Ranked by points, then wins','Rooms can be closed after 15 minutes without a connected player.','Latest 500 administrative changes'];
+ const controls=section<=3?`<select id="period" aria-label="Time range">${['month','week','previous',30,90,0].map(d=>`<option value="${d}" ${days===d?'selected':''}>${({month:'This month',week:'This week',previous:'Last month'})[d]||(d?'Last '+d+' days':'All time')}</option>`).join('')}</select>`:'';
  const views=[overview,()=>panel('Player accounts',players()),()=>panel('Ranked matches',historyList()),()=>panel('Standings',table(['Rank','Player','Games','Wins','Points','Win rate'],ranked.filter(p=>p.games).map((p,i)=>[i+1,who(p),p.games,p.wins,p.points,rate(p)+'%'])),'<a href="#match-history">Correct a result ›</a>'),
  ()=>panel('Rooms',table(['Room','Pack','Status','Seats','Connected',''],data.rooms.map(r=>[esc(r.code),mode(r.mode),r.abandoned?'Idle':esc(r.phase),r.seats.length,r.seats.filter(s=>s.online).length,action('View room','room',r.code)]))),
  ()=>panel('Audit log',table(['When','Owner','Action','Details'],data.audit.map(a=>[date(a.created),a.actor?'@'+esc(a.actor):'Former owner',esc(a.action),esc(a.detail)])))];
@@ -106,7 +109,7 @@ function inspect(cmd,id){
  if(cmd==='merge')show('Merge @'+esc(p.username),`<p>This permanently removes @${esc(p.username)} and moves all results to the account below. Close any rooms containing the duplicate first.</p><label>Account to keep<select name="into" required><option value="">Choose player</option>${options(ranked.filter(x=>x.id!==id&&x.id!==data.me.id))}</select></label><label><input type="checkbox" required> I understand this cannot be undone.</label>`,'Merge profiles',{type:cmd,id});
  if(cmd==='details'){
   const m=matches.find(x=>x.id===id);
-  show(mode(m.mode)+' · Round '+m.round,`<p>${date(m.finished)} · ${esc(m.code)} ${esc(m.recipe)}</p>${table(['Player','Points'],data.results.filter(x=>x.code===m.code&&x.round===m.round).map(x=>[who(people.get(x.player)),x.points]))}${m.winner?`<p>Winner: ${esc(m.winner.name)}</p><label>Correct winner<select name="id" required><option value="">Choose a different winner</option>${options(m.players.filter(p=>p!==m.winner))}</select></label><small>Updates points and leaderboard totals.</small>`:''}`,m.winner?'Save correction':'',{type:'winner',code:m.code,round:m.round,old:m.winner?.id});
+  show(mode(m.mode)+' · Round '+m.round,`<p>${date(m.finished)} · ${esc(m.code)} ${esc(m.recipe)}</p>${table(['Player','Place','Points'],data.results.filter(x=>x.code===m.code&&x.round===m.round).map(x=>[who(people.get(x.player)),x.place??"—",x.points]))}${m.winner?`<p>Winner: ${esc(m.winner.name)}</p><label>Correct winner<select name="id" required><option value="">Choose a different winner</option>${options(m.players.filter(p=>p!==m.winner))}</select></label><small>Swaps the two players’ results and updates their points.</small>`:''}`,m.winner?'Save correction':'',{type:'winner',code:m.code,round:m.round,old:m.winner?.id});
  }
  if(cmd==='room'){
   const r=data.rooms.find(r=>r.code===id);
@@ -128,7 +131,7 @@ document.addEventListener('click',e=>{
  if(cmd==='cancel')dialog.close();else if(cmd==='refresh')load();else if(cmd==='export')download();else inspect(cmd,id);
 });
 dialog.onclose=()=>dialog.replaceChildren();
-document.onchange=e=>{if(e.target.id==='period'){days=Number(e.target.value);display()}};
+document.onchange=e=>{if(e.target.id==='period'){days=Number.isNaN(Number(e.target.value))?e.target.value:Number(e.target.value);display()}};
 window.onhashchange=()=>{dialog.close();display();window.scrollTo(0,0)};
 window.onpageshow=e=>{if(e.persisted)location.reload()};
 document.onvisibilitychange=()=>{if(!document.hidden)load()};

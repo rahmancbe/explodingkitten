@@ -2,13 +2,14 @@
 'use strict';
 if(window.__gameCleanup)window.__gameCleanup();
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const {createClassicMotion}=await import('/classic-motion.mjs');
+const {createPortraits}=await import("/portraits.mjs");
+const {createClassicMotion,createVisualTracker}=await import('/classic-motion.mjs');
 const {createChatTracker}=await import('/tabletop-ui.mjs');const chatTracker=createChatTracker();let sideTab='activity';
 let layoutTheme=localStorage.getItem('tabletop-layout')==='social'?'social':'classic2';
 function applyLayout(){if(layoutTheme==='social'&&document.querySelector('.phone-table')){sheet=false;sideTab='activity'}document.querySelector('link[href="/tabletop.css"]').media=layoutTheme==='social'?'all':'not all';document.querySelector('link[href="/classic-layout.css"]').media=layoutTheme!=='social'?'all':'not all';document.querySelector('link[href="/classic-v2.css"]').media=layoutTheme==='classic2'?'all':'not all';document.body.dataset.layout=layoutTheme;}
 applyLayout();
 let practice=null;let cardTheme=localStorage.getItem('tabletop-card-theme')||'original';let gentleMotion=localStorage.getItem('tabletop-motion')!=='off';
-const app=$('#app'),modal=$('#modal');app.addEventListener('keydown',e=>{if(e.target.matches('[data-social-tab]')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'activity':e.key==='End'?'chat':e.target.dataset.socialTab==='chat'?'activity':'chat';document.getElementById(next+'-tab')?.click();}});let stopped=false,state=null,busy=false,polling=false,selected=[],lastRender='',toastTimer,pollTimer,clockTimer,heartbeatAt=0,clockOffset=0,seenFuture=null,alterOrder=[],alterKey='',showCopies=false,catalogMode='party',profile=null,authMode='login',authBusy=false,leaderMode='all',leaderSort='wins',leaderData=null,leaderError='',leaderLoading=false,usernameDraft='',usernameEdited=false;let focusGame=localStorage.getItem('ek-focus-game')!=='false';
+const app=$('#app'),modal=$('#modal');app.addEventListener('keydown',e=>{if(e.target.matches('[data-social-tab]')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'activity':e.key==='End'?'chat':e.target.dataset.socialTab==='chat'?'activity':'chat';document.getElementById(next+'-tab')?.click();}});let stopped=false,state=null,busy=false,polling=false,selected=[],lastRender='',toastTimer,pollTimer,clockTimer,heartbeatAt=0,clockOffset=0,seenFuture=null,alterOrder=[],alterKey='',showCopies=false,catalogMode='party',profile=null,authMode='login',authBusy=false,leaderMode='all',leaderSort='points',leaderPeriod='month',leaderData=null,leaderError='',leaderLoading=false,usernameDraft='',usernameEdited=false;let focusGame=localStorage.getItem('ek-focus-game')!=='false';
 const [partyCards,modeCards,config,tintedCards,rebuiltCards]=await Promise.all([fetch('/card-data.json').then(r=>r.json()),fetch('/mode-card-data.json').then(r=>r.json()),fetch('/mode-config.json').then(r=>r.json()),fetch('/tinted-cards.json').then(r=>r.json()),fetch('/rebuilt-cards.json').then(r=>r.json())]);
 const catalogs={party:partyCards,classic:partyCards.filter(c=>config.classic[c.id]).map(c=>({...c,count:config.classic[c.id]})),...modeCards};const cards=[...new Map(Object.values(catalogs).flat().map(c=>[c.id,c])).values()];const byId=Object.fromEntries(cards.map(c=>[c.id,c]));const modeName=()=>config.modes[state?.mode||'party'].name;const activeCards=()=>catalogs[location.hash==='#cards'?catalogMode:state?.mode||catalogMode]||partyCards;
 let token,room,name;try{token=sessionStorage.getItem('ek-seat')||localStorage.getItem('ek-session');if(!token){token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');localStorage.setItem('ek-session',token);}room=new URL(location.href).searchParams.get('room')||localStorage.getItem('ek-room')||'';name=localStorage.getItem('ek-name')||'';}catch{app.innerHTML='<p class="loading">Enable browser storage to keep your private player session, then reload.</p>';return;}
@@ -26,10 +27,11 @@ const cardHTML=(card,size='')=>{const type=typeof card==='string'?card:card.type
 const tableVisible=()=>!document.hidden&&!!app.querySelector('.table-page');
 const classicMotion=createClassicMotion({tableVisible,enabled:()=>layoutTheme==='classic2'&&gentleMotion&&tableVisible(),cardHTML,motionEnabled:()=>gentleMotion,cardName:type=>activeCards().find(c=>c.id===type)?.name||byId[type]?.name||type});
 const avatarTypes=["defuse", "skip", "future", "exploding", "nope", "attack", "alterNow", "taco", "favor", "shuffle", "potato", "melon", "beard", "rainbow", "decat", "bottom", "feral", "targeted", "attackDead", "lantern"];
+const portraits=createPortraits(createVisualTracker(),()=>layoutTheme==='classic2'&&gentleMotion);
 const avatar=p=>{
  let i=p?.avatarId;
  if(!Number.isInteger(i))i=Array.from(String(p?.id||p?.name)).reduce((a,c)=>a+c.charCodeAt(0),0)%20;
- const picture=/^[a-f0-9]{32}$/.test(p?.photoKey)?'/api/profile?photo='+p.photoKey:null;
+ const picture=/^[a-f0-9]{32}$/.test(p?.photoKey)?'/api/profile?photo='+p.photoKey:i>=20&&i<24?'/api/profile?comic='+i+'&v=3':null;
  if(picture||i<16)return `<span class="avatar cat-avatar" aria-hidden="true" data-avatar="${i}" style="--avatar-image:url('${picture||'/club-avatars.png'}');--avatar-size:${picture?'cover':'400% 400%'};--avatar-position:${picture?'center':(i%4)*100/3+'% '+Math.floor(i/4)*100/3+'%'}"></span>`;
  const art=tintedCards[avatarTypes[i%20]],[x,y,w,h]=art.rect,[sw,sh]=art.size,crop=w*.76,cx=x+w*.12,cy=y+h*.27;return `<span class="avatar cat-avatar" aria-hidden="true" data-avatar="${i%20}" style="--avatar-image:url('${art.sheet}');--avatar-size:${sw/crop*100}% ${sh/crop*100}%;--avatar-position:${cx/(sw-crop)*100}% ${cy/(sh-crop)*100}%"></span>`;};
 const entryAvatar=m=>{const p=m.playerId?(state.players.find(p=>p.id===m.playerId)||{id:m.playerId,avatarId:m.avatarId}):state.players.find(p=>m.name===p.name)||(m.text?(()=>{const matches=state.players.filter(p=>m.text.startsWith(p.name+' '));return matches.length===1?matches[0]:null;})():null);return p?avatar(p):'<span class="system-avatar" aria-hidden="true">✳</span>';};
@@ -51,11 +53,11 @@ function accept(data){if(stopped||data.left)return;if(state&&state.code===data.c
  }
  if(previousState?.code!==data.code||previousState?.phase!==data.phase)starter='random';
  const key=state.pending?.kind==='alter'&&state.pending.actor===state.me?state.pending.cards.map(c=>c.id).join(','):'';if(key!==alterKey){alterKey=key;alterOrder=state.pending?.cards?.map(c=>c.id)||[];}room=data.code;localStorage.setItem('ek-room',room);rememberRoom();status(practice?'Practice · bots':'Preview · synced');selected=selected.filter(id=>state.hand.some(c=>c.id===id));render();
- if(state.phase==='playing'&&state.future&&state.future.id!==seenFuture){seenFuture=state.future.id;showFuture();}classicMotion.accept(data,motionBefore);}
+ if(state.phase==='playing'&&state.future&&state.future.id!==seenFuture){seenFuture=state.future.id;showFuture();}classicMotion.accept(data,motionBefore);portraits.update(data);}
 async function sync(){if(polling||!room||stopped)return;polling=true;const syncRoom=room,syncToken=token;try{const heartbeat=state&&Date.now()-heartbeatAt>8000;const data=await request(`/api/rooms/${encodeURIComponent(room)}`,heartbeat?{type:'heartbeat',requestId:crypto.randomUUID()}:null);if(syncRoom!==room||syncToken!==token)return;if(heartbeat)heartbeatAt=Date.now();accept(data);}catch(e){status(e.status===403?'Join to play':'Reconnecting…',false);if(e.status===401&&(state||profile)){profile=null;authMode='login';state=null;render(true);}if(e.status===403||e.status===404){if(state){state=null;toast(e.message);}render();}}finally{polling=false;}}
 async function send(action,{endpoint=null}={}){if(busy)return;busy=true;render(true);try{const data=await request(endpoint||`/api/rooms/${room}`,{...action,revision:state?.revision,requestId:crypto.randomUUID()});if(data.left){state=null;room='';localStorage.removeItem('ek-room');history.replaceState(null,'',location.pathname+'#lobby');close();}else{accept(data);if(['play','draw','give','reinsert','nope','start','rematch','end-game','reorder'].includes(action.type))selected=[];}return data;}catch(e){toast(e.message);if(e.status===409)await sync();else if(!e.status)status('Connection lost · retrying',false);}finally{busy=false;render(true);}}
 function changeRoomURL(hash='room'){history.replaceState(null,'',`${location.pathname}?room=${encodeURIComponent(room)}#${hash}`);}
-function render(force=false){const view=location.hash.slice(1)||'lobby';const fingerprint=JSON.stringify([view,state?.revision,state?.code,state?.players.map(p=>[p.id,p.online,p.avatarId,p.photoKey]),selected,busy,!!state,showCopies,alterOrder,catalogMode,profile,authMode,authBusy,leaderMode,leaderSort,leaderData,leaderLoading,leaderError,focusGame,cardTheme,gentleMotion,layoutTheme]);if(!force&&fingerprint===lastRender)return;lastRender=fingerprint;
+function render(force=false){const view=location.hash.slice(1)||'lobby';const fingerprint=JSON.stringify([view,state?.revision,state?.code,state?.players.map(p=>[p.id,p.online,p.avatarId,p.photoKey]),selected,busy,!!state,showCopies,alterOrder,catalogMode,profile,authMode,authBusy,leaderMode,leaderSort,leaderPeriod,leaderData,leaderLoading,leaderError,focusGame,cardTheme,gentleMotion,layoutTheme]);if(!force&&fingerprint===lastRender)return;lastRender=fingerprint;
  const values={};app.querySelectorAll('input,select,textarea').forEach(el=>{if(['room-code','find-card','chat-message','player-name','signup-username','login-username'].includes(el.id))values[el.id]=el.value;});const focused=document.activeElement?.id;const selection=document.activeElement?.selectionStart;const scrolls=[...app.querySelectorAll('.hand,.chat-messages,.live-activity,.reaction-banner')].map(el=>[el.className,el.scrollTop,el.scrollLeft]);
  if(view==='profile')profilePage();else if(view==='leaderboard')leaderboard();else if(view==='cards')collection();else if(!state){lobby(view==='join'||!!room);}else if(state.phase==='finished'&&view==='lobby')finishedLobby();else if(state.phase==='finished'&&state.finalHands?.length)showFinalHands();else if(view==='lobby')lobby(false);else if(state.phase==='lobby')waiting();else table();
  clubHeader(view); classicMotion.check();document.body.classList.toggle('motion-off',!gentleMotion);document.body.classList.toggle('game-focus',!!app.querySelector('.table-page')&&focusGame);
@@ -213,6 +215,20 @@ function lobby(joining){
  <button class="quiet practice" data-action="practice">Practice with bots</button>
  ${profile&&recent().some(r=>r.code!==state?.code)?`<h3>Recent rooms</h3>${recent().filter(r=>r.code!==state?.code).slice(0,3).map(r=>`<button class="recent" data-rejoin="${r.code}"><span>${esc(r.mode)}</span> ${r.code} <b>Rejoin</b></button>`).join('')}`:''}`:''}</div>${art()}</section>`;
 }
+function milestones({record:r,stats:s}){
+ if(!s)return '';
+ const badges=[
+  [r.wins>=1,'First win','Win a ranked game'],
+  [s.best>=3,'On fire','Win 3 games in a row'],
+  [r.games>=10,'Regular','Play 10 ranked games'],
+  [r.wins>=10,'Top cat','Win 10 ranked games'],
+  [r.games>=50,'Veteran','Play 50 ranked games']
+ ];
+ return `<div class="record season-record">
+ ${[[s.streak,'Current win streak'],[s.best,'Best win streak'],[s.average??'—','Avg. finish']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>
+ <small>Average finish uses ${s.placed} ranked rounds with recorded places.</small>
+ <h2>Achievements</h2><div class="milestones">${badges.map(([earned,title,description])=>`<div class="${earned?'earned':''}"><b>${earned?'★':'☆'} ${title}</b><small>${description}</small></div>`).join('')}</div>`;
+}
 function profilePage(){
  if(!profile)return login();
  const data=historyUser===profile.id?historyData:null,r=data?.record;
@@ -221,7 +237,7 @@ function profilePage(){
  ${profile.admin?'<div class="row"><a class="button secondary" href="/admin">Club admin</a><small>Owner only</small></div>':''}
  <div class="title"><h2>Your record</h2><a href="#leaderboard">Leaderboard</a></div>
  ${r?`<div class="record">${[[r.games,'Games'],[r.wins,'Wins'],[r.points,'Points'],[(r.games?Math.round(100*r.wins/r.games):0)+'%','Win rate']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>
- <details><summary>Game history · ranked rounds</summary>${data.games.map(g=>`<div class="row"><span>${new Date(g.finished).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><span>${esc(config.modes[g.mode]?.name||g.mode)} · ${g.player_count} players</span><b>${g.won?'Won · +'+g.points:'Lost'}</b></div>`).join('')||'<p>No ranked rounds yet.</p>'}</details>`:`<p>${esc(historyError||'Loading record…')}</p>`}
+ ${milestones(data)}<details><summary>Game history · ranked rounds</summary>${data.games.map(g=>`<div class="row"><span>${new Date(g.finished).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><span>${esc(config.modes[g.mode]?.name||g.mode)} · ${g.player_count} players</span><b>${g.place?'#'+g.place:g.won?'Won':'Lost'} · +${g.points} pts</b></div>`).join('')||'<p>No ranked rounds yet.</p>'}</details>`:`<p>${esc(historyError||'Loading record…')}</p>`}
  <h2>Preferences</h2>
  <label class="row">Table layout ${choice('pref-layout','Table layout',[['classic2','Classic V2'],['social','Social Tabletop']],layoutTheme)}</label>
  <label class="row">Card style ${choice('pref-cards','Card style',[['original','Rebuilt originals'],['illustrated','Illustrated']],cardTheme)}</label>
@@ -237,10 +253,12 @@ async function loadRecord(){
 }
 function leaderboard(){
  if(!profile)return login();
- const rows=leaderData?.mode===leaderMode?[...leaderData.players].sort((a,b)=>b[leaderSort]-a[leaderSort]||b.wins-a.wins||b.points-a.points||a.username.localeCompare(b.username)):[];
- app.innerHTML=`<section><div class="title"><h1>Leaderboard</h1><div class="inline">${choice('scores-mode','Mode',[['all','All modes'],...packs()],leaderMode)}${choice('scores-sort','Ranking',[['wins','Rank by wins'],['points','Rank by points']],leaderSort)}<button data-action="refresh-leaderboard" aria-label="Refresh scores">↻</button></div></div>
- ${leaderLoading?'<p>Loading scores…</p>':leaderError?`<p>${esc(leaderError)}</p>`:rows.length?`<div class="scores"><table><thead><tr><th>Rank</th><th>Player</th><th>Wins</th><th>Points</th><th>Games</th><th>Win rate</th></tr></thead><tbody>${rows.map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}</td><td>${avatar(p)} ${esc(p.name)}${p.me?' (You)':''}</td><td>${p.wins}</td><td>${p.points}</td><td>${p.games}</td><td>${p.winRate}%</td></tr>`).join('')}</tbody></table></div>`:'<p>No ranked rounds yet.</p>'}
- <details><summary>How scoring works</summary><p>Each win earns one point per opponent beaten. Everyone needs a saved profile before the round starts. Rounds ended by the host do not count.</p></details></section>`;
+ const rows=leaderData?.mode===leaderMode&&leaderData.period===leaderPeriod?[...leaderData.players].sort((a,b)=>b[leaderSort]-a[leaderSort]||b.wins-a.wins||b.points-a.points||a.username.localeCompare(b.username)):[];
+ app.innerHTML=`<section><div class="title"><h1>Leaderboard</h1><div class="inline score-tools">${choice('scores-period','Period',[['week','This week'],['month','This month'],['previous','Last month'],['all','All time']],leaderPeriod)}${choice('scores-mode','Mode',[['all','All modes'],...packs()],leaderMode)}${choice('scores-sort','Ranking',[['wins','Rank by wins'],['points','Rank by points']],leaderSort)}<button data-action="refresh-leaderboard" aria-label="Refresh scores">↻</button></div></div>
+ ${leaderData?.champions?.length?`<div class="champion-line">★ Last month’s club champion${leaderData.champions.length>1?'s':''} · <strong>${leaderData.champions.map(p=>esc(p.name)).join(' &amp; ')}</strong> · ${leaderData.champions[0].points} pts</div>`:''}
+ <p class="score-caption">${leaderPeriod==='all'?'Lifetime totals include legacy points.':'Placement scoring · India time · Weeks start Monday'}</p>
+ ${leaderLoading?'<p>Loading scores…</p>':leaderError?`<p>${esc(leaderError)}</p>`:rows.length?`<div class="scores"><table><thead><tr><th>Rank</th><th>Player</th><th>Points</th><th>Wins</th><th>Games</th><th>Win rate</th><th>Avg. finish</th></tr></thead><tbody>${rows.map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}</td><td>${avatar(p)} ${esc(p.name)}${p.me?' (You)':''}<small class="score-mobile">${p.winRate}% wins · Avg. ${p.average??'—'}</small></td><td><strong>${p.points}</strong></td><td>${p.wins}</td><td>${p.games}</td><td>${p.winRate}%</td><td>${p.average??"—"}</td></tr>`).join('')}</tbody></table></div>`:'<p>No ranked rounds for this period and mode.</p>'}
+ <details><summary>How scoring works</summary><p>Earn one point for each player you outlast, plus two more for winning. Four players earn 5, 2, 1 and 0 points in finishing order.</p><p>Most points wins the monthly title across all modes. Wins break ties. Players tied on both share the title. The month resets at midnight in India.</p><p>Everyone needs a saved profile. Practice and host-ended games do not count. Older results count toward lifetime totals and streaks only. Badges do not add points.</p></details></section>`;
 }
 function waiting(){
  const host=state.me===state.host,waitingFor=state.players.filter(p=>!p.ready),short=state.players.length<state.limits.min;
@@ -265,7 +283,7 @@ function collection(){
 }
 function pickAvatar(){
  portrait=profile?.avatarId??signupAvatar;photoDraft=null;
- open('Choose an avatar',`<div class="portraits">${Array.from({length:20},(_,i)=>`<button data-portrait="${i}" aria-label="Avatar ${i+1}" aria-pressed="${i===portrait&&!profile?.photoKey}">${avatar({avatarId:i})}</button>`).join('')}</div>
+ open('Choose an avatar',`<div class="portraits">${profile?.comicAvatar?`<button data-portrait="${profile.comicAvatar}" aria-label="My animated avatar" aria-pressed="${portrait===profile.comicAvatar&&!profile.photoKey}">${avatar({avatarId:profile.comicAvatar})}</button>`:''}${Array.from({length:20},(_,i)=>`<button data-portrait="${i}" aria-label="Avatar ${i+1}" aria-pressed="${i===portrait&&!profile?.photoKey}">${avatar({avatarId:i})}</button>`).join('')}</div>
  ${profile?`<label class="upload">Upload photo <input type="file" id="photo" accept="image/jpeg,image/png"></label><p>JPG or PNG · up to 5 MB. Visible to signed-in players.</p><div id="crop"></div>`:''}
  <p role="alert" id="portrait-error"></p><div class="inline">${btn('Cancel','close',false,'secondary')}<button class="button" data-action="save-avatar" ${profile?.photoKey?'disabled':''}>Save avatar</button></div>`);
 }
@@ -296,6 +314,7 @@ listen('change',async e=>{
   const recipe=id==='recipe'?value:config.recipes.find(r=>r.max>=state.players.length)?.id;
   await send({type:'settings',mode,recipe});
  }
+ if(id==='scores-period'){leaderPeriod=value;await loadLeaderboard()}
  if(id==='scores-mode'){leaderMode=value;await loadLeaderboard()}
  if(id==='scores-sort'){leaderSort=value;render(true)}
  if(id==='deck-mode'){catalogMode=value;deckPage=0;render(true)}
@@ -323,7 +342,17 @@ function rememberField(){return `<label class="remember-choice"><input id="remem
 
 async function authenticate(){const creating=authMode==='signup',pin=$('#player-pin').value,remember=$('#remember-profile').checked;const body={type:authMode,pin,remember,...(creating?{name:$('#player-name').value.trim(),username:$('#signup-username').value.trim(),avatarId:signupAvatar}:{username:$('#login-username').value.trim()})};authBusy=true;try{const data=await request('/api/profile',{...body,requestId:crypto.randomUUID()});profile=data.profile;historyData=null;historyUser="";name=profile.name;localStorage.setItem('ek-name',name);localStorage.setItem('ek-username',profile.username);return creating;}finally{authBusy=false;}}
 
-async function loadLeaderboard(){if(!profile){leaderData=null;render(true);return;}const requested=leaderMode;leaderLoading=true;leaderError='';render(true);try{const data=await request('/api/leaderboard?mode='+encodeURIComponent(requested));if(requested===leaderMode)leaderData=data;}catch(e){leaderError=e.message;}finally{leaderLoading=false;render(true);}}
+let scoreRequest=0;
+async function loadLeaderboard(){
+ const requestId=++scoreRequest;
+ if(!profile){leaderData=null;render(true);return}
+ leaderLoading=true;leaderError='';render(true);
+ try{
+  const data=await request('/api/leaderboard?'+new URLSearchParams({mode:leaderMode,period:leaderPeriod}));
+  if(requestId===scoreRequest)leaderData=data;
+ }catch(e){if(requestId===scoreRequest)leaderError=e.message}
+ finally{if(requestId===scoreRequest){leaderLoading=false;render(true)}}
+}
 
 
 function invitation(){return `${location.origin}/?room=${room}#join`;}
@@ -340,13 +369,13 @@ function showFinalHands(){
  const label=p=>esc(p.name)+(p.id===state.me&&p.name!=='You'?' · You':'');
  const card=(c,i,j)=>`<button class="final-card" style="--delay:${Math.min(600,i*95+j*50)-elapsed}ms" data-inspect="${esc(c.type)}" data-art="${Number(c.art)||0}" aria-label="Inspect ${esc(byId[c.type]?.name||c.type)}">${cardHTML(c)}</button>`;
  app.innerHTML=`<section class="final-screen ${flip?'reveal':''}">
- <div class="result-banner">${avatar(winner)}<div class="result-copy"><h1>${winner.id===state.me?'You win!':esc(winner.name)+' wins!'}</h1>
+ <div class="result-banner">${layoutTheme==="classic2"&&portraits.face(state.players.find(p=>p.id===winner.id)||winner,true)||avatar(winner)}<div class="result-copy"><h1>${winner.id===state.me?'You win!':esc(winner.name)+' wins!'}</h1>
  <small>${esc(modeName())} · Round ${state.round} · ${state.turnNumber} turns</small></div>
  <div class="result-actions">${host?btn('Play again','return-lobby'):''}<a href="#lobby" class="button secondary">Return to lobby</a></div></div>
  <div class="result-heading"><h2>Final hands</h2><small>Visible to everyone in this room</small></div>
  <div class="result-grid">${hands.map((p,i)=>`<article class="result-player ${p.place===1?'champion':''}">
  <div class="result-player-head">${avatar(p)}<div><strong>${label(p)}</strong>
- <small>${p.cards?p.cards.length+(p.cards.length===1?' card':' cards'):'Hand unavailable'}</small></div><b>${rank(p.place)}</b></div>
+ <small>${p.cards?p.cards.length+(p.cards.length===1?' card':' cards'):'Hand unavailable'}</small></div><b>${rank(p.place)}${Number.isInteger(p.points)?' · +'+p.points+' pts':''}</b></div>
  <div class="result-cards" style="--count:${Math.max(1,p.cards?.length||0)}">${p.cards?.length?p.cards.map((c,j)=>card(c,i,j)).join(''):p.cards?'No cards left':'No snapshot for this earlier round.'}</div></article>`).join('')}</div>
  <div class="result-note">${state.ranked?'Result saved to the leaderboard. ':''}${host?'':esc(pname(state.host))+' can reopen this room for a rematch.'}</div>
  ${practice?'':chatPanel()}</section>`;
@@ -395,9 +424,10 @@ function classicV2(){
  board.insertAdjacentHTML('afterbegin',`<div class="turn-direction">${dir===-1?'↶ Counterclockwise':'↻ Clockwise'}</div><div class="static-turn-arrows" aria-hidden="true"><span class="arrow-top">${dir===-1?'‹':'›'}</span><span class="arrow-right">${dir===-1?'⌃':'⌄'}</span><span class="arrow-bottom">${dir===-1?'›':'‹'}</span><span class="arrow-left">${dir===-1?'⌄':'⌃'}</span></div><div class="classic-seats" aria-label="Players in clockwise seat order">${players.map((p,i)=>{
   const active=p.id===state.turn&&state.phase==='playing'&&p.alive;
   const debt=active&&attackLabel();
-  const portrait=debt?`<div class="attack-avatar">${avatar(p)}<b aria-hidden="true">${state.owed}</b></div>`:avatar(p);
+  const face=portraits.face(p);
+  const portrait=debt?`<div class="attack-avatar">${face||avatar(p)}<b aria-hidden="true">${state.owed}</b></div>`:face||avatar(p);
   const status=debt?`<small class="attack-left"><span aria-hidden="true">ϟ</span> ${debt}</small>`:active?'<small>ACTIVE</small>':'';
-  return `<div data-motion-player="${esc(p.id)}" class="classic-seat ${p.id===state.turn&&state.phase==='playing'?'is-active':''} ${!p.alive?'is-out':''}" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${portrait}<strong>${esc(p.name)}${p.id===state.me?' · YOU':''}</strong><span>${p.count} cards${!p.alive?' · Out':''}</span>${status}${!debt&&p.id===next?'<small class="next-seat">NEXT</small>':''}</div>`;
+  return `<div data-motion-player="${esc(p.id)}" class="classic-seat${face?" comic-seat":""} ${p.id===state.turn&&state.phase==='playing'?'is-active':''} ${!p.alive?'is-out':''}" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${portrait}<strong>${esc(p.name)}${p.id===state.me?' · YOU':''}</strong><span>${p.count} cards${!p.alive?' · Out':''}</span>${status}${!debt&&p.id===next?'<small class="next-seat">NEXT</small>':''}</div>`;
  }).join('')}</div>`);
  board.classList.toggle('crowded',n>4);board.style.setProperty('--seat-columns',topCount);
  app.querySelector('.hand-label').remove();
@@ -518,5 +548,5 @@ function hashChange(){close();render(true);loadRecord();if(location.hash==='#lea
 if(sessionStorage.getItem('tabletop-practice')){const adapter=await import('/practice/adapter.mjs');practice=adapter.createPractice(true);accept(practice.request());}else if(room==='PRACTICE')room='';
 try{profile=(await request('/api/profile')).profile;if(profile){name=profile.name;localStorage.setItem('ek-username',profile.username);}}catch(e){toast(e.message);}
 render();loadRecord();if(location.hash==='#leaderboard')loadLeaderboard();status(room?'Connecting…':'Ready to play');if(room)await sync();pollTimer=setInterval(sync,900);clockTimer=setInterval(updateClocks,250);
-window.__gameCleanup=()=>{stopped=true;clearTimeout(holdTimer);clubEvents.abort();audioBus?.close();$('#club-head')?.remove();document.body.classList.remove('club','phone-lobby');classicMotion.destroy();document.body.classList.remove('game-focus');clearInterval(pollTimer);clearInterval(clockTimer);clearTimeout(toastTimer);document.removeEventListener('input',profileInput);document.removeEventListener('click',click);document.removeEventListener('submit',submit);window.removeEventListener('hashchange',hashChange);};
+window.__gameCleanup=()=>{stopped=true;clearTimeout(holdTimer);clubEvents.abort();audioBus?.close();$('#club-head')?.remove();document.body.classList.remove('club','phone-lobby');portraits.destroy();classicMotion.destroy();document.body.classList.remove('game-focus');clearInterval(pollTimer);clearInterval(clockTimer);clearTimeout(toastTimer);document.removeEventListener('input',profileInput);document.removeEventListener('click',click);document.removeEventListener('submit',submit);window.removeEventListener('hashchange',hashChange);};
 })().catch(e=>{console.error(e);document.querySelector('#app').innerHTML='<p class="loading">Could not load the game. Please reload to try again.</p>';});

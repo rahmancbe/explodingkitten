@@ -357,3 +357,31 @@ body .hand-card.just-received{position:relative}
  .result-cards{gap:5px}
  .club .result-cards button.final-card{width:min(138px,max(22%,calc((100% + 5px)/var(--count) - 5px)))}
 }
+
+.club .season-record{grid-template-columns:repeat(3,1fr);border-top:1px solid var(--edge);gap:12px}
+.club .milestones{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 24px}
+.club .milestones div{flex:1 1 142px;background:#201f1d;color:#b7aea3;border:1px solid var(--edge);padding:13px;border-radius:12px}
+.club .milestones .earned,.club .champion-line{border:1px solid #856639;background:#33291c;color:#ffda94}
+.club .milestones small{display:block;margin-top:6px}
+.club .champion-line{padding:14px 16px;margin:12px 0;border-radius:12px}
+.club .score-caption{color:var(--dim);font-size:15px}
+.club .score-tools{flex-wrap:wrap;gap:8px}
+.club .scores td strong{color:#f4cd88}
+@media(max-width:720px){
+ .club .scores :is(td,th){padding:12px 7px;font-size:14px}
+ .club .scores td .avatar{width:26px;height:26px;margin-right:4px}
+ .club .score-tools select{flex:1 1 40%;min-width:0}
+ .club .score-tools button{width:44px}
+}
+.club .scores .score-mobile{display:none}
+@media(max-width:720px){
+ .club .scores table{table-layout:fixed}
+ .club .scores :is(td,th){padding:12px 4px;font-size:13px}
+ .club .scores :is(td,th):first-child{width:10%}
+ .club .scores th:first-child{font-size:0}
+ .club .scores th:first-child::after{content:'#';font-size:13px}
+ .club .scores :is(td,th):nth-child(2){width:45%;white-space:normal;overflow-wrap:anywhere}
+ .club .scores :is(td,th):nth-child(n+6){display:none}
+ .club .scores .score-mobile{display:block;font-size:12px;margin-top:4px}
+ .club .scores td strong{font-size:16px}
+}

@@ -83,3 +83,36 @@ body[data-layout=classic2] .classic-seat .attack-avatar{position:relative;grid-r
 body[data-layout=classic2] .attack-avatar b{position:absolute;top:-9px;right:-6px;min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;border:1px solid #421c08;border-radius:20px;background:#c63805;color:white;font:bold 14px/1 sans-serif;box-shadow:0 1px 4px #0007}
 body[data-layout=classic2] .classic-seat .attack-left{background:linear-gradient(#ffcd54,#ffa528);color:#281605;text-transform:uppercase;font-weight:900;letter-spacing:0;padding:2px 4px;line-height:1.2;text-align:center;max-width:100%;box-sizing:border-box}
 body[data-layout=classic2] .crowded .classic-seat .attack-left{padding:2px;font-size:10px}
+
+/* Six transparent poses per player. Keep active and debt labels independent. */
+.comic-face{display:block;width:64px;aspect-ratio:1;flex:none;background-size:1800% 100%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 2px 2px #001b)}
+.classic-seats{container-type:size}
+#app .classic-seats .comic-seat{background:none;border:0;box-shadow:none;animation:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;text-align:center;line-height:1.2}
+#app .comic-seat .comic-face{width:min(30cqw,16cqh,132px)}
+#app .comic-seat.is-active .comic-face{filter:drop-shadow(0 0 5px #68f4d5)}
+#app .comic-seat strong,#app .comic-seat>span:not(.comic-face){background:#0b281f;color:#fff2da;width:94%;box-sizing:border-box}
+#app .comic-seat strong{border-radius:12px 12px 0 0;padding:2px 4px 0;white-space:nowrap}
+#app .comic-seat>span:not(.comic-face){border-radius:0 0 12px 12px;padding-bottom:2px}
+#app .comic-seat.is-active strong,#app .comic-seat.is-active>span:not(.comic-face){background:#70f5d5;color:#08261e}
+#app .comic-seat small{margin:1px 0 0}
+#app .crowded .comic-seat .comic-face{width:min(12cqw,11cqh)}
+#app .phone-table .classic-seats .comic-seat{display:grid;grid-template-columns:auto minmax(0,1fr);text-align:center;gap:0}
+#app .phone-table .comic-seat .comic-face{grid-row:1/4;width:min(13cqw,16cqh)}
+#app .phone-table .crowded .classic-seats .comic-seat{display:flex}
+#app .phone-table .crowded .comic-seat .comic-face{width:min(8cqw,7cqh)}
+#app .phone-table .comic-seat small{justify-self:center}
+
+/* The full strip travels 18 cells. Percent positions are relative to 17 gaps.
+   Override the visible frame during a reaction while the clock keeps running. */
+@keyframes comic-cycle{to{background-position:calc(1800% / 17) 0}}
+.comic-face[data-person="20"]{--play:2;--shock:7;--win:17}
+.comic-face[data-person="21"]{--play:11;--shock:3;--win:16}
+.comic-face[data-person="22"]{--play:2;--shock:12;--win:5}
+.comic-face[data-person="23"]{--play:17;--shock:14;--win:7}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-off) .comic-face{animation:comic-cycle 28.8s steps(18,end) var(--lag) infinite}
+ .comic-face[data-mood=play]{--pose:var(--play)}
+ .comic-face[data-mood=shock]{--pose:var(--shock)}
+ .comic-face[data-mood=win]{--pose:var(--win)}
+ body:not(.motion-off) .comic-face:not([data-mood=idle]){background-position:calc(100% * var(--pose) / 17) 0!important}
+}

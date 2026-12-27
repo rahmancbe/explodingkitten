@@ -8,6 +8,8 @@ A browser card table for private games with friends. Classic V2 and Social Table
 
 Choose **rahmancbe/explodingkitten** and **main-v2**. Select the branch explicitly when starting tasks. The GitHub default branch main is the original V1 project. If the environment opens a parent folder, change into the repository before running commands. Check the revision with `git log -1 --oneline`.
 
+Start a fresh task from the current main-v2 branch. If a saved environment references an older commit, refresh the checkout before editing. Open pull requests against main-v2 and verify the base branch before merging.
+
 Use Node 24 with npm and allow access to the npm registry during setup. No production credentials are needed. Run this from a clean checkout.
 
 ```sh
@@ -49,6 +51,6 @@ Artwork uses public/rebuilt-cards.json and public/tinted-cards.json with their m
 
 ## Release handover
 
-The starting point for Cloud development is the published V2 source from Sites version 32. The local dependency symlink was dropped in favor of a clean npm install. V1 is separate. GitHub holds development source and the live site still runs on ChatGPT Sites with its own source repository and D1 database.
+The V2 baseline is ChatGPT Sites version 46 (Sites commit `ac608bff503b6c7f082a116b6544bc1fcaa27cd8`). It includes placement scoring, achievements, the seasonal leaderboard and cycling comic portraits. V1 is separate. GitHub holds development source and the live site still runs on ChatGPT Sites with its own source repository and D1 database.
 
 Review V2 changes against main-v2 and run checks before merging. A GitHub push does not publish the site. For an approved release, open the current V2 Sites checkout, compare against the last shared source, reconcile any newer live changes, and apply the reviewed changes there. Verify the V2 project identity in .openai/hosting.json, test in isolation, and publish through the Sites workflow. Keep the live audience and bindings intact. Record the published version and corresponding GitHub revision. Never point development at production DB credentials.
