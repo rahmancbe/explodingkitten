@@ -15,7 +15,7 @@ function avatar(p){
   const [x,y,w,h]=tile.rect,[sw,sh]=tile.size,c=w*.76;
   style='background-image:url('+tile.sheet+');background-size:'+sw/c*100+'% '+sh/c*100+'%;background-position:'+(x+w*.12)/(sw-c)*100+'% '+(y+h*.27)/(sh-c)*100+'%';
  }
- if(i>=20&&i<24)style='background-image:url(/api/profile?comic='+i+'&v=3);background-size:cover';
+ if(i>=20&&i<24)style='background-image:url(/api/profile?comic='+i+'&v=4);background-size:cover';
  if(/^[a-f0-9]{32}$/.test(p.photoKey))style='background-image:url(/api/profile?photo='+p.photoKey+');background-size:cover';
  return `<i class="avatar" style="${esc(style)}"></i>`;
 }

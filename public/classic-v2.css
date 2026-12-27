@@ -85,7 +85,7 @@ body[data-layout=classic2] .classic-seat .attack-left{background:linear-gradient
 body[data-layout=classic2] .crowded .classic-seat .attack-left{padding:2px;font-size:10px}
 
 /* Six transparent poses per player. Keep active and debt labels independent. */
-.comic-face{display:block;width:64px;aspect-ratio:1;flex:none;background-size:1800% 100%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 2px 2px #001b)}
+.comic-face{display:block;width:64px;aspect-ratio:1;flex:none;background-size:2700% 100%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 2px 2px #001b)}
 .classic-seats{container-type:size}
 #app .classic-seats .comic-seat{background:none;border:0;box-shadow:none;animation:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;text-align:center;line-height:1.2}
 #app .comic-seat .comic-face{width:min(30cqw,16cqh,132px)}
@@ -102,17 +102,17 @@ body[data-layout=classic2] .crowded .classic-seat .attack-left{padding:2px;font-
 #app .phone-table .crowded .comic-seat .comic-face{width:min(8cqw,7cqh)}
 #app .phone-table .comic-seat small{justify-self:center}
 
-/* The full strip travels 18 cells. Percent positions are relative to 17 gaps.
+/* The full strip travels 27 cells. Percent positions are relative to 26 gaps.
    Override the visible frame during a reaction while the clock keeps running. */
-@keyframes comic-cycle{to{background-position:calc(1800% / 17) 0}}
+@keyframes comic-cycle{to{background-position:calc(2700% / 26) 0}}
 .comic-face[data-person="20"]{--play:2;--shock:7;--win:17}
 .comic-face[data-person="21"]{--play:11;--shock:3;--win:16}
 .comic-face[data-person="22"]{--play:2;--shock:12;--win:5}
 .comic-face[data-person="23"]{--play:17;--shock:14;--win:7}
 @media(prefers-reduced-motion:no-preference){
- body:not(.motion-off) .comic-face{animation:comic-cycle 28.8s steps(18,end) var(--lag) infinite}
+ body:not(.motion-off) .comic-face{animation:comic-cycle 43.2s steps(27,end) var(--lag) infinite}
  .comic-face[data-mood=play]{--pose:var(--play)}
  .comic-face[data-mood=shock]{--pose:var(--shock)}
  .comic-face[data-mood=win]{--pose:var(--win)}
- body:not(.motion-off) .comic-face:not([data-mood=idle]){background-position:calc(100% * var(--pose) / 17) 0!important}
+ body:not(.motion-off) .comic-face:not([data-mood=idle]){background-position:calc(100% * var(--pose) / 26) 0!important}
 }

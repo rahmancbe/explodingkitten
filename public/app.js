@@ -31,7 +31,7 @@ const portraits=createPortraits(createVisualTracker(),()=>layoutTheme==='classic
 const avatar=p=>{
  let i=p?.avatarId;
  if(!Number.isInteger(i))i=Array.from(String(p?.id||p?.name)).reduce((a,c)=>a+c.charCodeAt(0),0)%20;
- const picture=/^[a-f0-9]{32}$/.test(p?.photoKey)?'/api/profile?photo='+p.photoKey:i>=20&&i<24?'/api/profile?comic='+i+'&v=3':null;
+ const picture=/^[a-f0-9]{32}$/.test(p?.photoKey)?'/api/profile?photo='+p.photoKey:i>=20&&i<24?'/api/profile?comic='+i+'&v=4':null;
  if(picture||i<16)return `<span class="avatar cat-avatar" aria-hidden="true" data-avatar="${i}" style="--avatar-image:url('${picture||'/club-avatars.png'}');--avatar-size:${picture?'cover':'400% 400%'};--avatar-position:${picture?'center':(i%4)*100/3+'% '+Math.floor(i/4)*100/3+'%'}"></span>`;
  const art=tintedCards[avatarTypes[i%20]],[x,y,w,h]=art.rect,[sw,sh]=art.size,crop=w*.76,cx=x+w*.12,cy=y+h*.27;return `<span class="avatar cat-avatar" aria-hidden="true" data-avatar="${i%20}" style="--avatar-image:url('${art.sheet}');--avatar-size:${sw/crop*100}% ${sh/crop*100}%;--avatar-position:${cx/(sw-crop)*100}% ${cy/(sh-crop)*100}%"></span>`;};
 const entryAvatar=m=>{const p=m.playerId?(state.players.find(p=>p.id===m.playerId)||{id:m.playerId,avatarId:m.avatarId}):state.players.find(p=>m.name===p.name)||(m.text?(()=>{const matches=state.players.filter(p=>m.text.startsWith(p.name+' '));return matches.length===1?matches[0]:null;})():null);return p?avatar(p):'<span class="system-avatar" aria-hidden="true">✳</span>';};

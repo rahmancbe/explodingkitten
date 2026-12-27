@@ -7,7 +7,7 @@ export function createPortraits(tracker,enabled){
   const id=p.avatarId;
   if(p.photoKey||!Number.isInteger(id)||id<20||id>23)return '';
   const mood=win?'win':live.get(p.id)?.mood||'idle';
-  return `<span class="comic-face" aria-hidden="true" data-person="${id}" data-mood="${mood}" style="background-image:url('/api/profile?comic=${id}&view=seat&v=3');--lag:-${(performance.now()/1000+(id-20)*7.2)%28.8}s"></span>`;
+  return `<span class="comic-face" aria-hidden="true" data-person="${id}" data-mood="${mood}" style="background-image:url('/api/profile?comic=${id}&view=seat&v=4');--lag:-${(performance.now()/1000+(id-20)*10.8)%43.2}s"></span>`;
  }
  function update(state){
   const round=JSON.stringify([state.code,state.round,state.phase]);
