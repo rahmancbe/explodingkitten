@@ -53,6 +53,6 @@ Artwork uses public/rebuilt-cards.json and public/tinted-cards.json with their m
 
 ## Release handover
 
-The V2 baseline is ChatGPT Sites version 47 (Sites commit `214dbdfc4e1f7b2443b303fd48bf533a7d84f2d5`). It includes placement scoring, achievements, the seasonal leaderboard and cycling comic portraits. V1 is separate. GitHub holds development source and the live site still runs on ChatGPT Sites with its own source repository and D1 database.
+The V2 baseline is ChatGPT Sites version 48 (Sites commit `e0f5054cc6bacb123f7f0d42851ae9c0993206b1`). It includes placement scoring, achievements, the seasonal leaderboard, cycling comic portraits, animated rebuilt cards and clickable player avatars. V1 is separate. GitHub holds development source and the live site still runs on ChatGPT Sites with its own source repository and D1 database.
 
 Review V2 changes against main-v2 and run checks before merging. A GitHub push does not publish the site. For an approved release, open the current V2 Sites checkout, compare against the last shared source, reconcile any newer live changes, and apply the reviewed changes there. Verify the V2 project identity in .openai/hosting.json, test in isolation, and publish through the Sites workflow. Keep the live audience and bindings intact. Record the published version and corresponding GitHub revision. Never point development at production DB credentials.

@@ -7,17 +7,19 @@ Read [the setup guide](../README.md) and [project instructions](../AGENTS.md) fi
 | Item | Baseline |
 | --- | --- |
 | Development | [main-v2](https://github.com/rahmancbe/explodingkitten/tree/main-v2), the GitHub default at handoff |
-| GitHub application commit | [df769ea](https://github.com/rahmancbe/explodingkitten/commit/df769ea81b0351f17a2b32d624a2d1ec6eede173) |
-| Live game | [ChatGPT Sites V47](https://exploding-kitten-2.developer516928.chatgpt.site) |
-| Sites source commit | `214dbdfc4e1f7b2443b303fd48bf533a7d84f2d5` |
-| Last combined check | 117 tests passed and the production build completed |
+| GitHub application commit | [dbe4803](https://github.com/rahmancbe/explodingkitten/commit/dbe480358a686f4b56e82557da0e2f09b11b41cb) |
+| Live game | [ChatGPT Sites V48](https://exploding-kitten-2.developer516928.chatgpt.site) |
+| Sites source commit | `e0f5054cc6bacb123f7f0d42851ae9c0993206b1` |
+| Last combined check | 121 tests passed and the production build completed |
 | Hosting | Sites-managed Cloudflare Worker with D1 binding `DB` |
+
+V48 animates all 46 rebuilt card faces on inspection and new discards when motion is enabled. Targeted actions use avatar buttons. Three of a kind still requires naming a card. Sites confirmed publication. Browser checks remain pending after a preview relay timeout.
 
 The two repositories have independent histories. Both revisions above contain the same application changes. GitHub also holds the Cloud setup and project documentation. This documentation update does not require a game release. The older V1 branch is outside V2 release scope.
 
 ## Starting in Codex Cloud
 
-1. Start a fresh task in the environment connected to `rahmancbe/explodingkitten`. Select `main-v2`. Verify the repository and revision using `git status -sb` and `git log -1 --oneline`. A saved environment previously referenced an older revision. Check that `git merge-base --is-ancestor df769ea HEAD` succeeds if history is available. For a shallow checkout, compare against the latest GitHub branch tip.
+1. Start a fresh task in the environment connected to `rahmancbe/explodingkitten`. Select `main-v2`. Verify the repository and revision using `git status -sb` and `git log -1 --oneline`. A saved environment previously referenced an older revision. Check that `git merge-base --is-ancestor dbe4803 HEAD` succeeds if history is available. For a shallow checkout, compare against the latest GitHub branch tip.
 2. Use Node 24. On a clean checkout run `npm run cloud:setup`. It installs locked dependencies and applies migrations to local D1. Use synthetic accounts. Production data stays in Sites.
 3. Read the relevant files in the README project map. For nontrivial visual redesigns the owner usually wants a mockup first. Keep a preview request separate from a publication request.
 4. Run `npm run check`, then `npm start` for the built preview. Follow the README browser checks for affected layouts. Report exactly what ran. Open a pull request against `main-v2` and review before merging.
