@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { animator, motionKeys, newDiscard } from "../public/card-motion.mjs";
+import { animator, motionKeys } from "../scripts/card-loops/animator.mjs";
 import {
   createPicker,
   pickerEffect,
   targetsFor,
 } from "../public/player-picker.mjs";
 
-test("all rebuilt illustrations draw a frame and restore the original pixels", (t) => {
+test("all rebuilt illustrations draw a frame and restore the original pixels", () => {
   const art = JSON.parse(
     readFileSync(new URL("../public/rebuilt-cards.json", import.meta.url)),
   );
@@ -31,32 +31,41 @@ test("all rebuilt illustrations draw a frame and restore the original pixels", (
       { get: (o, k) => o[k] ?? (() => {}) },
     );
   }
-  globalThis.document = { createElement: () => ({ getContext: context }) };
-  t.after(() => delete globalThis.document);
   for (const key of motionKeys) {
     const ctx = context();
-    const paint = animator(key, {}, ctx);
+    const { paint, insets } = animator(key, context(), ctx);
     paint(0.31);
     assert.ok(
       result.some((x, i) => x !== pixels[i]),
       key,
     );
-    assert.match(ctx.canvas.style.clipPath, /^inset\(/);
+    assert.ok(insets.every((n) => n > 0));
     paint(1);
     assert.deepEqual(result, pixels);
   }
 });
-test("discard motion ignores initial loads, polling, and different rounds", () => {
-  const s = {
-    code: "R",
-    round: 1,
-    phase: "playing",
-    discard: { id: "x", type: "favor" },
-  };
-  assert.equal(newDiscard(null, s), null);
-  assert.equal(newDiscard(s, structuredClone(s)), null);
-  assert.equal(newDiscard({ ...s, round: 0, discard: null }, s), null);
-  assert.equal(newDiscard({ ...s, discard: null }, s), "favor");
+test("every rebuilt face ships an infinite animated WebP with transparent margins", () => {
+  for (const key of motionKeys) {
+    const bytes = readFileSync(
+      new URL("../public/assets/card-loops/" + key + ".webp", import.meta.url),
+    );
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    let frames = 0,
+      loop;
+    for (let i = 12; i + 8 <= bytes.length;) {
+      const tag = bytes.toString("ascii", i, i + 4),
+        size = bytes.readUInt32LE(i + 4);
+      if (tag === "ANIM") loop = bytes.readUInt16LE(i + 12);
+      if (tag === "ANMF") {
+        frames++;
+        assert.ok(bytes.readUIntLE(i + 20, 3) > 0, key);
+      }
+      i += 8 + size + (size % 2);
+    }
+    assert.equal(loop, 0, key);
+    assert.equal(frames, 32, key);
+    assert.ok(bytes[20] & 16, key);
+  }
 });
 function table() {
   return {
